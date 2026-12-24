@@ -314,6 +314,9 @@ const DIMS={
  "tb-bucket-real": [518, 800, 226],
  "mlb-sneaker-gray-real": [800, 498, 104],
  "mlb-sneaker-navy-real": [800, 410, 92],
+ "roots-teddy-real": [559, 581],
+ "roots-hoodie-real": [509, 589],
+ "roots-ls-real": [438, 602],
  "af1-clear": [800, 383, 91],
  "converse-clear": [800, 343, 80],
  "bozeman-clear": [434, 800, 262]};
