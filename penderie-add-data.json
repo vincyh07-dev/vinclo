@@ -4,6 +4,17 @@
   "ur-shorts": "ur-shorts-real",
   "doffsept-bomber": "doffsept-bomber-real",
   "fog-sweat": "fog-sweat-real",
+  "argyle-vest": "argyle-vest-real",
+  "nike-tee": "nike-tee-real",
+  "oat-halfzip": "oat-halfzip-real",
+  "stripe-cardigan": "stripe-cardigan-real",
+  "olive-peacoat": "olive-peacoat-real",
+  "cream-scarf": "cream-scarf-real",
+  "gold-hoops-small": "gold-hoops-small-real",
+  "gold-hoops-big": "gold-hoops-big-real",
+  "taupe-bag": "taupe-bag-real",
+  "givenchy-11": "givenchy-11-real",
+  "fragonard": "fragonard-real",
   "mascara-lilac": "mascara-lilac-real",
   "mlb-beanie": "mlb-beanie-real",
   "joocyee-c33": "joocyee-c33-real",
@@ -59,6 +70,55 @@
   "fog-sweat-real": [
    540,
    708
+  ],
+  "argyle-vest-real": [
+   340,
+   496
+  ],
+  "nike-tee-real": [
+   390,
+   483
+  ],
+  "oat-halfzip-real": [
+   440,
+   690
+  ],
+  "stripe-cardigan-real": [
+   430,
+   469
+  ],
+  "olive-peacoat-real": [
+   450,
+   654
+  ],
+  "cream-scarf-real": [
+   200,
+   592
+  ],
+  "gold-hoops-small-real": [
+   800,
+   315,
+   44
+  ],
+  "gold-hoops-big-real": [
+   800,
+   315,
+   66
+  ],
+  "taupe-bag-real": [
+   800,
+   715,
+   236
+  ],
+  "givenchy-11-real": [
+   296,
+   800,
+   158
+  ],
+  "fragonard-real": [
+   258,
+   800,
+   178
   ],
   "mascara-lilac-real": [
    104,
@@ -261,6 +321,63 @@
    "todo": "Size to confirm"
   },
   {
+   "id": "givenchy-11",
+   "img": "givenchy-11-real",
+   "cat": "makeup",
+   "sub": "lips",
+   "shape": "lipstick",
+   "brand": "Givenchy",
+   "name": "Rouge Interdit Vinyl lipstick",
+   "color": "#a5202c",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "11",
+   "size": "",
+   "todo": "Check that the red matches yours"
+  },
+  {
+   "id": "fragonard",
+   "img": "fragonard-real",
+   "cat": "perfume",
+   "sub": "floral",
+   "shape": "flacon",
+   "brand": "Fragonard",
+   "name": "Grenade Pivoine Parfum",
+   "color": "#c79a3a",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "",
+   "size": ""
+  },
+  {
    "id": "ur-shorts",
    "img": "ur-shorts-real",
    "cat": "clothing",
@@ -334,6 +451,246 @@
    "shade": "Navy 藏青色",
    "size": "M",
    "via": "Taobao"
+  },
+  {
+   "id": "argyle-vest",
+   "img": "argyle-vest-real",
+   "cat": "clothing",
+   "sub": "tops",
+   "shape": "vest",
+   "brand": "",
+   "name": "Cropped argyle sweater vest, V-neck",
+   "color": "#e6dccf",
+   "fabric": "",
+   "seasons": [
+    "fall",
+    "winter",
+    "spring"
+   ],
+   "occ": [
+    "everyday",
+    "work"
+   ],
+   "warm": 2,
+   "price": 0,
+   "notes": "",
+   "shade": "Cream, navy and rust",
+   "size": "",
+   "todo": "Brand and size to add"
+  },
+  {
+   "id": "nike-tee",
+   "img": "nike-tee-real",
+   "cat": "clothing",
+   "sub": "tops",
+   "shape": "tee",
+   "brand": "Nike",
+   "name": "Fitted T-shirt, small center swoosh",
+   "color": "#1a1a1c",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "Black",
+   "size": "",
+   "todo": "Size to add, photo is a close match"
+  },
+  {
+   "id": "oat-halfzip",
+   "img": "oat-halfzip-real",
+   "cat": "clothing",
+   "sub": "knits",
+   "shape": "sweater",
+   "brand": "",
+   "name": "Ribbed half zip sweater, wide collar",
+   "color": "#cdbfae",
+   "fabric": "",
+   "seasons": [
+    "fall",
+    "winter",
+    "spring"
+   ],
+   "occ": [
+    "everyday",
+    "work"
+   ],
+   "warm": 3,
+   "price": 0,
+   "notes": "",
+   "shade": "Oatmeal",
+   "size": "",
+   "todo": "Brand and size to add"
+  },
+  {
+   "id": "stripe-cardigan",
+   "img": "stripe-cardigan-real",
+   "cat": "clothing",
+   "sub": "knits",
+   "shape": "cardigan",
+   "brand": "",
+   "name": "Striped button cardigan with collar",
+   "color": "#1f1f22",
+   "fabric": "",
+   "seasons": [
+    "fall",
+    "winter",
+    "spring"
+   ],
+   "occ": [
+    "everyday",
+    "work"
+   ],
+   "warm": 2,
+   "price": 0,
+   "notes": "",
+   "shade": "Black and gray",
+   "size": "",
+   "todo": "Brand and size to add"
+  },
+  {
+   "id": "olive-peacoat",
+   "img": "olive-peacoat-real",
+   "cat": "clothing",
+   "sub": "outerwear",
+   "shape": "coat",
+   "brand": "",
+   "name": "Double breasted coat, wide collar",
+   "color": "#363b2a",
+   "fabric": "",
+   "seasons": [
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party"
+   ],
+   "warm": 4,
+   "price": 0,
+   "notes": "",
+   "shade": "Dark olive green",
+   "size": "",
+   "todo": "Brand and size to add"
+  },
+  {
+   "id": "cream-scarf",
+   "img": "cream-scarf-real",
+   "cat": "clothing",
+   "sub": "scarves",
+   "shape": "scarf",
+   "brand": "",
+   "name": "Plaid fringed scarf",
+   "color": "#ece7dc",
+   "fabric": "",
+   "seasons": [
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work"
+   ],
+   "warm": 2,
+   "price": 0,
+   "notes": "",
+   "shade": "Cream and gray",
+   "size": "",
+   "todo": "Brand to add"
+  },
+  {
+   "id": "gold-hoops-small",
+   "img": "gold-hoops-small-real",
+   "cat": "accessories",
+   "sub": "jewelry",
+   "shape": "earrings",
+   "brand": "",
+   "name": "Sculpted gold hoop earrings, small",
+   "color": "#d9b850",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "Gold",
+   "size": "Small",
+   "todo": "Brand to add"
+  },
+  {
+   "id": "gold-hoops-big",
+   "img": "gold-hoops-big-real",
+   "cat": "accessories",
+   "sub": "jewelry",
+   "shape": "earrings",
+   "brand": "",
+   "name": "Sculpted gold hoop earrings, big",
+   "color": "#d9b850",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "Gold",
+   "size": "Big",
+   "todo": "Brand to add"
+  },
+  {
+   "id": "taupe-bag",
+   "img": "taupe-bag-real",
+   "cat": "bags",
+   "sub": "shoulder",
+   "shape": "shoulder",
+   "brand": "",
+   "name": "Long shoulder bag, dark brown handles",
+   "color": "#a5988c",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "Taupe and dark brown",
+   "size": "",
+   "todo": "Brand to add, picture is partly rebuilt"
   }
  ]
 }
