@@ -102,11 +102,11 @@ async function connect(){localLoad();await openPhotos();loaded=true;render();if(
 
 /* ---------- export and import ---------- */
 const asData=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
-async function backup(){const o={app:'Penderie',version:1,saved:new Date().toISOString()};for(const k in saved)o[k]=[...saved[k].values()];o.dead=[...dead];o.list=LIST_DATE;o.step=STEP;o.beauty14=o.real42=o.back1=o.back2=o.hd1=o.real53=true;o.photos={};
+async function backup(){const o={app:'Vinclo',version:1,saved:new Date().toISOString()};for(const k in saved)o[k]=[...saved[k].values()];o.dead=[...dead];o.list=LIST_DATE;o.step=STEP;o.beauty14=o.real42=o.back1=o.back2=o.hd1=o.real53=true;o.photos={};
   if(shelf)for(const i of o.items)if(i.photo?.startsWith('idb:')){const id=i.photo.slice(4),b=await ask(photos('readonly').get(id));if(b)o.photos[id]=await asData(b)}return o}
-$('#x-out').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(await backup(),null,1)],{type:'application/json'}));a.download=`penderie-${iso()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Exported everything, photos included')};
+$('#x-out').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(await backup(),null,1)],{type:'application/json'}));a.download=`vinclo-${iso()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Exported everything, photos included')};
 $('#x-in').onclick=()=>$('#x-file').click();
-$('#x-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let o;try{o=JSON.parse(await f.text());if(!Array.isArray(o.items)||o.items.some(i=>typeof i?.id!=='string'||!CATS[i.cat]))throw 0}catch{return toast('That file is not a Penderie export, so nothing changed.')}
+$('#x-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let o;try{o=JSON.parse(await f.text());if(!Array.isArray(o.items)||o.items.some(i=>typeof i?.id!=='string'||!CATS[i.cat]))throw 0}catch{return toast('That file is not a Vinclo export, so nothing changed.')}
   const before=Object.fromEntries(Object.keys(saved).map(k=>[k,new Map(saved[k])])),dead0=[...dead];
   try{for(const[id,d]of Object.entries(o.photos||{}))if(/^data:image\//.test(d)&&shelf)await savePhoto(id,await(await fetch(d)).blob())}catch{return toast('The photos in that file could not be read, so nothing changed.')}
   const fill=(m,gone)=>{dead.clear();gone.forEach(id=>dead.add(id));keep('dead',gone);for(const id of gone)m.items.delete(id);for(const k in saved){saved[k]=m[k];keepAll(k)}bagLive=null;sceneKey='';render()};
