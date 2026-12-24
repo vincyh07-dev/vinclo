@@ -203,7 +203,9 @@ const piece=(i,st='')=>{const a=dims(i);return`<button class="it ${a.hang?'':'sh
 const capt='<div class="cap"><span class="cn"></span></div>';
 // --m is the tallest piece on this shelf, so everything keeps its relative size and still fills the height
 const tall=(l,min)=>Math.max(min,...l.map(i=>{const a=dims(i);return a.h+(a.hang&&a.bare?26:0)})).toFixed(0);
-const stage=(l,hang,cap=1)=>`<div class="stage wall"><div class="grab">${hang?`<div class="rail ${l.length<4?'few':''}" style="--m:${tall(l,235)}"><div class="rod"></div>${l.map(i=>piece(i)).join('')}</div>`:`<div class="ledge" style="--m:${tall(l,150)}">${l.map(i=>piece(i)).join('')}</div>`}</div>${cap?capt:''}</div>`;
+// the clothes rail on Everything is split by type, each with its name above the rail. A piece is dragged within its own type.
+const byType=l=>Object.entries(CATS.clothing.subs).map(([s,n])=>{const x=l.filter(i=>i.sub===s);return x.length?`<span class="rl"><b>${n}</b></span>${x.map(i=>piece(i)).join('')}`:''}).join('');
+const stage=(l,hang,cap=1)=>`<div class="stage wall"><div class="grab">${hang?`<div class="rail ${l.length<4?'few':''}" style="--m:${tall(l,235)}"><div class="rod"></div>${cat?l.map(i=>piece(i)).join(''):byType(l)}</div>`:`<div class="ledge" style="--m:${tall(l,150)}">${l.map(i=>piece(i)).join('')}</div>`}</div>${cap?capt:''}</div>`;
 const grid=l=>`<div class="idx">${l.map(i=>`<button class="it ${isHang(i)?'':'shelfy'}" data-id="${esc(i.id)}"><span class="pic wall"><img src="${esc(src(i))}" alt="" loading="lazy"></span><b>${esc(i.name)}</b><small>${esc([i.brand,i.via].filter(Boolean).join(', '))}</small></button>`).join('')}</div>`;
 // one row per type, so a whole section is visible without opening anything
 const rows=(l,f)=>Object.entries(CATS[cat].subs).map(([s,n])=>{const x=l.filter(i=>i.sub===s);return x.length?`<div class="srow" id="row-${s}"><div class="sl"><h2>${n}</h2><small>${x.length}</small></div><div class="sc">${f(x)}</div></div>`:''}).join('');
@@ -245,7 +247,7 @@ function activate(e){if(!e)return;const s=e.closest('.stage,.lay,.idx');s?.query
 let moving=null,holdT=0;
 const railOrder=()=>saved.prefs.get('order')?.list||[];
 function keepOrder(el){const list=[...saved.items.values()].sort(byRail).map(i=>i.id),id=el.dataset.id,p=el.previousElementSibling,n=el.nextElementSibling;list.splice(list.indexOf(id),1);
-  list.splice(p?.matches('.it')?list.indexOf(p.dataset.id)+1:n?list.indexOf(n.dataset.id):0,0,id);layQuiet=true;put('prefs',{id:'order',list})}
+  list.splice(p?.matches('.it')?list.indexOf(p.dataset.id)+1:n?.matches('.it')?list.indexOf(n.dataset.id):0,0,id);layQuiet=true;put('prefs',{id:'order',list})}
 // the neighbor steps over, because a phone lets go of a held piece that is moved in the page itself
 function shift(el,n,after){const was=n.getBoundingClientRect().left;after?el.before(n):el.after(n);const d=was-n.getBoundingClientRect().left;if(d&&!calm.matches)n.animate([{transform:`translateX(${d}px)`},{transform:'none'}],{duration:180,easing:'ease-out'})}
 function lift(){const m=moving;m.on=true;m.el.classList.add('moving');m.g.classList.add('sorting');activate(m.el);navigator.vibrate?.(10);m.raf=requestAnimationFrame(edge)}
@@ -285,7 +287,7 @@ sc.addEventListener('click',e=>{const t=e.target.closest('.it');if(t){if(justDra
    if(ptr!=='mouse'&&e.detail&&t.closest('.rail,.ledge')&&!t.classList.contains('on'))return activate(t);
    return openItem(t.dataset.id)}
   if(e.target.id==='tidy'){const old=layPos();put('prefs',{id:'flatlay',pos:{}});toast('Tidied up','Undo',()=>put('prefs',{id:'flatlay',pos:old}))}if(e.target.id==='clr'||e.target.id==='showall')clearAll();if(e.target.id==='add2')openEdit()});
-sc.addEventListener('keydown',e=>{const y=e.target.closest('.lay .it'),mv={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(y&&mv&&!picking){e.preventDefault();y.style.left=Math.max(-4,Math.min(94,parseFloat(y.style.left)+mv[0]))+'%';y.style.top=Math.max(-3,Math.min(94,parseFloat(y.style.top)+mv[1]))+'%';clearTimeout(keepLay.t);keepLay.t=setTimeout(()=>keepLay(y),500);return}const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const t=e.target.closest('.it'),n=d>0?t?.nextElementSibling:t?.previousElementSibling;if(n?.matches('.it')){e.preventDefault();if(e.shiftKey&&t.closest('.rail,.ledge')&&!picking){shift(t,n,d>0);keepOrder(t);t.focus({preventScroll:true});t.scrollIntoView({inline:'center',block:'nearest'});return}n.focus({preventScroll:true});n.scrollIntoView({inline:'center',block:'nearest',behavior:calm.matches?'auto':'smooth'});activate(n)}});
+sc.addEventListener('keydown',e=>{const y=e.target.closest('.lay .it'),mv={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(y&&mv&&!picking){e.preventDefault();y.style.left=Math.max(-4,Math.min(94,parseFloat(y.style.left)+mv[0]))+'%';y.style.top=Math.max(-3,Math.min(94,parseFloat(y.style.top)+mv[1]))+'%';clearTimeout(keepLay.t);keepLay.t=setTimeout(()=>keepLay(y),500);return}const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const t=e.target.closest('.it'),step=x=>d>0?x?.nextElementSibling:x?.previousElementSibling;let n=step(t);if(n?.matches('.rl')){if(e.shiftKey)return;n=step(n)}if(n?.matches('.it')){e.preventDefault();if(e.shiftKey&&t.closest('.rail,.ledge')&&!picking){shift(t,n,d>0);keepOrder(t);t.focus({preventScroll:true});t.scrollIntoView({inline:'center',block:'nearest'});return}n.focus({preventScroll:true});n.scrollIntoView({inline:'center',block:'nearest',behavior:calm.matches?'auto':'smooth'});activate(n)}});
 
 /* ---------- removing pieces ---------- */
 // Remove hides a piece everywhere and keeps its data under Removed pieces, until it is deleted for good there.

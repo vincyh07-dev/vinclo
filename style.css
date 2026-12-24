@@ -33,6 +33,7 @@ nav,.hr{display:flex;gap:22px}.hr{justify-content:flex-end}nav a,.hr button{min-
 .stage{position:relative;overflow:hidden;--H:clamp(320px,52svh,520px);height:var(--H)}.stage>.grab{height:100%}
 /* one metal rail, clothes at full width; a long row scrolls sideways */
 .rail{position:relative;display:flex;justify-content:safe center;align-items:flex-start;width:max-content;min-width:100%;padding:38px max(40px,5vw) 0;height:100%;--u:calc((var(--H) - 112px)/var(--m))}
+.rl{position:relative;flex:none;width:0;margin-left:44px}.rod+.rl{margin-left:0}.rl b{position:absolute;left:13px;top:-34px;white-space:nowrap;font-size:var(--t4);line-height:22px;color:#f7f3ea;text-shadow:0 0 10px #000c,0 1px 3px #000a}
 .rod{position:absolute;left:0;right:0;top:30px;height:10px;background:linear-gradient(#6d6a66,#f7f5f0 24%,#a5a19b 40%,#2c2a28 74%,#827e78);box-shadow:0 12px 14px #0007}
 .rail .it{width:calc(var(--w)*var(--u) + 26px);display:flex;justify-content:center;transition:width .4s var(--ease);z-index:1}
 .rail .it img{width:calc(var(--w)*var(--u));height:auto;flex:none;transform-origin:50% 0;filter:drop-shadow(calc(var(--u)*14) calc(var(--u)*9) calc(var(--u)*8) #0008)}

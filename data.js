@@ -1,6 +1,6 @@
 // Sections, options, colour themes and city style tips
 const CATS={
- clothing:{n:'Clothing',subs:{dresses:'Dresses',tops:'Tops',knits:'Knitwear',bottoms:'Bottoms',outerwear:'Coats and jackets',scarves:'Scarves',swim:'Swimwear'}},
+ clothing:{n:'Clothing',subs:{outerwear:'Coats and jackets',scarves:'Scarves',tops:'Tops',knits:'Knitwear',dresses:'Dresses',bottoms:'Bottoms',swim:'Swimwear'}},
  shoes:{n:'Shoes',subs:{heels:'Heels',boots:'Boots',flats:'Flats',sneakers:'Sneakers',sandals:'Sandals'}},
  bags:{n:'Bags',subs:{shoulder:'Shoulder bags',totes:'Totes',evening:'Evening'}},
  accessories:{n:'Accessories',subs:{jewelry:'Jewelry',hats:'Hats',sunglasses:'Sunglasses',hair_acc:'Hair accessories',belts:'Belts'}},
