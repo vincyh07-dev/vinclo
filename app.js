@@ -46,6 +46,12 @@ function takeReal(m,known){for(const n of MY_ITEMS){if(!/-real$/.test(n.img))con
     if(!c){if(n.id==='tb-swim-navy'&&!known.has(n.id)&&!dead.has(n.id))m.set(n.id,{...n});continue}
     const o={...c};if(four){known.add(n.id);if(!c.gone){for(const k of TAKEN)if(k!=='img'&&k!=='todo')o[k]=n[k]??'';for(const k of['size','price','shade','notes'])o[k]=c[k]||n[k];if(c.todo)o.todo=n.todo}}
     if(!c.photo)o.img=n.img;m.set(c.id,o)}}
+// Sharper shoe pictures, and pieces on my list that this browser lost come back, once (key pend:back1). What I put in Removed pieces stays there, except the boots I asked for.
+const CLEAR=['af1','converse','bozeman'];
+function takeClear(m){for(const id of CLEAR){const c=m.get(id);if(c&&!c.photo)m.set(id,{...c,img:id+'-clear'})}}
+function takeBack(m){if(dead.delete('bozeman'))keep('dead',[...dead]);let n=0;const b=m.get('bozeman');if(b?.gone){const o={...b};delete o.gone;delete o.goneAt;m.set('bozeman',o);n++}
+  const has=n=>[...m.values()].some(x=>plain(x.name)===plain(n.name)&&plain(x.brand)===plain(n.brand)&&plain(x.shade)===plain(n.shade));
+  for(const i of MY_ITEMS)if(!m.has(i.id)&&!dead.has(i.id)&&!has(i)){m.set(i.id,{...i});n++}takeClear(m);return n}
 function dropDoubles(m){const kept=new Map(),swap=[];
   for(const i of [...m.values()].sort((a,b)=>MINE.has(b.id)-MINE.has(a.id)||(a.added||0)-(b.added||0))){if(i.gone||!plain(i.brand)||!plain(i.name))continue;
     const key=[i.brand,i.name,i.shade,!!i.wish].map(plain).join('|'),l=kept.get(key)||[],id=l.find(x=>{const s=plain(m.get(x).size),t=plain(i.size);return!s||!t||s===t});
@@ -68,16 +74,17 @@ function localLoad(){for(const k in saved)for(const o of load(k,[]))saved[k].set
       notice=`${swap.length} ${swap.length===1?'duplicate':'duplicates'} moved to Removed pieces`}
     keep('list',LIST_DATE);keep('step',STEP)}
   else if(addNew()&&!keepAll('items'))return;
+  if(!load('back1',false)){const n=takeBack(saved.items);if(!keepAll('items'))return;keep('back1',true);if(n)notice=`${n} ${n===1?'piece is':'pieces are'} back in your closet`}
   keep('known',[...new Set([...known,...MINE])]);keep('seeded',true)}
 function put(k,o){saved[k].set(o.id,o);keepAll(k);render()}
 function del(k,id){saved[k].delete(id);keepAll(k);render()}
-async function connect(){localLoad();await openPhotos();loaded=true;render();if(notice)toast(notice,'Show',openGone,9000);
+async function connect(){localLoad();await openPhotos();loaded=true;render();if(notice)/back in/.test(notice)?toast(notice):toast(notice,'Show',openGone,9000);
   // a photo no piece uses any more is cleared out on the next visit
   if(shelf){const used=new Set([...saved.items.values()].map(i=>i.photo));for(const id of urls.keys())if(!used.has('idb:'+id)){photos('readwrite').delete(id);URL.revokeObjectURL(urls.get(id));urls.delete(id)}}}
 
 /* ---------- export and import ---------- */
 const asData=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
-async function backup(){const o={app:'Penderie',version:1,saved:new Date().toISOString()};for(const k in saved)o[k]=[...saved[k].values()];o.dead=[...dead];o.list=LIST_DATE;o.step=STEP;o.beauty14=o.real42=true;o.photos={};
+async function backup(){const o={app:'Penderie',version:1,saved:new Date().toISOString()};for(const k in saved)o[k]=[...saved[k].values()];o.dead=[...dead];o.list=LIST_DATE;o.step=STEP;o.beauty14=o.real42=o.back1=true;o.photos={};
   if(shelf)for(const i of o.items)if(i.photo?.startsWith('idb:')){const id=i.photo.slice(4),b=await ask(photos('readonly').get(id));if(b)o.photos[id]=await asData(b)}return o}
 $('#x-out').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(await backup(),null,1)],{type:'application/json'}));a.download=`penderie-${iso()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Exported everything, photos included')};
 $('#x-in').onclick=()=>$('#x-file').click();
@@ -85,7 +92,7 @@ $('#x-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
   const before=Object.fromEntries(Object.keys(saved).map(k=>[k,new Map(saved[k])])),dead0=[...dead];
   try{for(const[id,d]of Object.entries(o.photos||{}))if(/^data:image\//.test(d)&&shelf)await savePhoto(id,await(await fetch(d)).blob())}catch{return toast('The photos in that file could not be read, so nothing changed.')}
   const fill=(m,gone)=>{dead.clear();gone.forEach(id=>dead.add(id));keep('dead',gone);for(const id of gone)m.items.delete(id);for(const k in saved){saved[k]=m[k];keepAll(k)}bagLive=null;sceneKey='';render()};
-  const file=Object.fromEntries(Object.keys(saved).map(k=>[k,new Map((Array.isArray(o[k])?o[k]:[]).filter(x=>typeof x?.id==='string').map(x=>[x.id,x]))]));if(o.list!==LIST_DATE)for(const id of LIST_OUT)file.items.delete(id);if(o.step!==STEP)takeStep(file.items,MINE,o.step);if(!o.beauty14)takeBeauty(file.items,new Set([...before.items.keys(),...dead0]));if(!o.real42)takeReal(file.items,new Set([...before.items.keys(),...dead0])); // an older export gets today's list too
+  const file=Object.fromEntries(Object.keys(saved).map(k=>[k,new Map((Array.isArray(o[k])?o[k]:[]).filter(x=>typeof x?.id==='string').map(x=>[x.id,x]))]));if(o.list!==LIST_DATE)for(const id of LIST_OUT)file.items.delete(id);if(o.step!==STEP)takeStep(file.items,MINE,o.step);if(!o.beauty14)takeBeauty(file.items,new Set([...before.items.keys(),...dead0]));if(!o.real42)takeReal(file.items,new Set([...before.items.keys(),...dead0]));if(!o.back1)takeClear(file.items); // an older export gets today's list too
   fill(Object.fromEntries(Object.keys(saved).map(k=>[k,new Map([...before[k],...file[k]])])),[...new Set([...dead0,...(Array.isArray(o.dead)?o.dead:[]).filter(x=>typeof x==='string')])]);
   const n=[...file.items.keys()].filter(id=>saved.items.has(id)).length;toast(`Imported ${n} ${n===1?'piece':'pieces'}`,'Undo',()=>fill(before,dead0),9000)};
 // removed pieces stay in saved.items with gone set, and nothing outside the Removed list sees them

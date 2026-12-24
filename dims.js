@@ -297,4 +297,7 @@ const DIMS={
  "tb-canvas-tote-real": [453, 800, 264],
  "tb-bucket-real": [518, 800, 226],
  "mlb-sneaker-gray-real": [800, 498, 104],
- "mlb-sneaker-navy-real": [800, 410, 92]};
+ "mlb-sneaker-navy-real": [800, 410, 92],
+ "af1-clear": [800, 383, 91],
+ "converse-clear": [800, 343, 80],
+ "bozeman-clear": [434, 800, 262]};
