@@ -11,7 +11,7 @@ function placeholder(sub){if(_blank.has(sub))return _blank.get(sub);
   _blank.set(sub,r);return r}
 // A piece shows img/<img>.webp. The few without a photo show the drawing for their shape, and anything I add without one a plain neutral block.
 // These photos have no hanger in them, so the page adds one.
-const BARE=['polo-cardigan','oak-funnel','oak-square','oak-ribbed','oak-vest','oak-polo','oak-jersey','oak-hoodie','oak-suitvest','burberry-scarf','adidas-denim','alo-sway','cider-cable','cider-stripe','uniqlo-heattech','uniqlo-f1','ur-moto','moose-jacket'];
+const BARE=['polo-cardigan','oak-funnel','oak-square','oak-ribbed','oak-vest','oak-polo','oak-jersey','oak-hoodie','oak-suitvest','burberry-scarf','adidas-denim','alo-sway','cider-cable','cider-stripe','uniqlo-heattech','uniqlo-f1','ur-moto'];
 const DRAWN={lipstick:112,earrings:56};
 function art(it){let k=it.img||it.id;const blank=!DIMS[k];if(blank)k='n-'+it.shape;const d=DIMS[k];if(!d||(blank&&!DRAWN[it.shape]))return placeholder(it.sub);
   const[w,h,s]=d,src=`img/${k}.webp`,hang=it.cat==='clothing',H=s||DRAWN[it.shape]||150;

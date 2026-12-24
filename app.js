@@ -33,6 +33,11 @@ function takeStep(m,known,had){const used=new Set(),same=(a,b)=>plain(a.name)===
     const o={...c};for(const k of TAKEN)o[k]=n[k]??'';
     for(const k of['size','price','shade','notes']){const v=c[k],typed=v&&v!==n[k]&&!WAS[n.id]?.[k]?.includes(v)&&!(k==='notes'&&n.notes.includes(v));o[k]=typed?v:n[k]}
     if(o.size&&o.todo==='Size to add'||o.photo&&o.todo==='Photo to add')o.todo='';m.set(c.id,o)}}
+// The 14 beauty pieces, brought in once (key pend:beauty14). One I already have by id, or by brand and name, is updated; one I removed stays removed.
+const BEAUTY14='numbuzin-mask night-mask ilso-nose comfy-mask mario-drying paula-toner noscarna aclean acnon ordinary-lash virtue-booster kiehls-balm babi-concealer tonymoly-421'.split(' ');
+function takeBeauty(m,known){for(const n of MY_ITEMS){if(!BEAUTY14.includes(n.id)||dead.has(n.id))continue;const same=x=>plain(x.name)===plain(n.name)&&plain(x.brand)===plain(n.brand),l=[...m.values()].filter(x=>same(x)&&!x.wish),c=m.get(n.id)||l.find(x=>!x.gone)||l[0];
+    if(!c){if(!known.has(n.id))m.set(n.id,{...n});continue}
+    known.add(n.id);if(c.gone)continue;const o={...c};for(const k of TAKEN)o[k]=n[k]??'';for(const k of['size','price','shade','notes'])o[k]=c[k]||n[k];m.set(c.id,o)}}
 function dropDoubles(m){const kept=new Map(),swap=[];
   for(const i of [...m.values()].sort((a,b)=>MINE.has(b.id)-MINE.has(a.id)||(a.added||0)-(b.added||0))){if(i.gone||!plain(i.brand)||!plain(i.name))continue;
     const key=[i.brand,i.name,i.shade,!!i.wish].map(plain).join('|'),l=kept.get(key)||[],id=l.find(x=>{const s=plain(m.get(x).size),t=plain(i.size);return!s||!t||s===t});
@@ -47,6 +52,7 @@ function localLoad(){for(const k in saved)for(const o of load(k,[]))saved[k].set
   // Every new STEP is merged once. After that only ids this browser has never seen are added, so my edits and removals stay.
   const known=new Set(load('known',load('seeded',false)?FIRST45:[]));
   const addNew=()=>{const l=MY_ITEMS.filter(o=>!known.has(o.id)&&!dead.has(o.id)&&!saved.items.has(o.id));for(const o of l)saved.items.set(o.id,{...o});return l.length};
+  if(!load('beauty14',false)){takeBeauty(saved.items,known);if(!keepAll('items'))return;keep('beauty14',true)}
   if(load('step','')!==STEP){if(load('list','')!==LIST_DATE)for(const id of LIST_OUT)saved.items.delete(id);takeStep(saved.items,known,load('step',''));addNew();
     const swap=+load('step','')>=148?[]:dropDoubles(saved.items);if(!keepAll('items'))return;
     if(swap.length){for(const k of['bags','looks','trips']){for(const[id,o]of saved[k]){let t=JSON.stringify(o);for(const[a,b]of swap)t=t.split(JSON.stringify(a)).join(JSON.stringify(b));const n=JSON.parse(t);if(k==='bags')n.items=n.items.filter((x,j)=>n.items.findIndex(y=>y.id===x.id)===j);saved[k].set(id,n)}keepAll(k)}
@@ -62,7 +68,7 @@ async function connect(){localLoad();await openPhotos();loaded=true;render();if(
 
 /* ---------- export and import ---------- */
 const asData=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
-async function backup(){const o={app:'Penderie',version:1,saved:new Date().toISOString()};for(const k in saved)o[k]=[...saved[k].values()];o.dead=[...dead];o.list=LIST_DATE;o.step=STEP;o.photos={};
+async function backup(){const o={app:'Penderie',version:1,saved:new Date().toISOString()};for(const k in saved)o[k]=[...saved[k].values()];o.dead=[...dead];o.list=LIST_DATE;o.step=STEP;o.beauty14=true;o.photos={};
   if(shelf)for(const i of o.items)if(i.photo?.startsWith('idb:')){const id=i.photo.slice(4),b=await ask(photos('readonly').get(id));if(b)o.photos[id]=await asData(b)}return o}
 $('#x-out').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(await backup(),null,1)],{type:'application/json'}));a.download=`penderie-${iso()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Exported everything, photos included')};
 $('#x-in').onclick=()=>$('#x-file').click();
@@ -70,7 +76,7 @@ $('#x-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
   const before=Object.fromEntries(Object.keys(saved).map(k=>[k,new Map(saved[k])])),dead0=[...dead];
   try{for(const[id,d]of Object.entries(o.photos||{}))if(/^data:image\//.test(d)&&shelf)await savePhoto(id,await(await fetch(d)).blob())}catch{return toast('The photos in that file could not be read, so nothing changed.')}
   const fill=(m,gone)=>{dead.clear();gone.forEach(id=>dead.add(id));keep('dead',gone);for(const id of gone)m.items.delete(id);for(const k in saved){saved[k]=m[k];keepAll(k)}bagLive=null;sceneKey='';render()};
-  const file=Object.fromEntries(Object.keys(saved).map(k=>[k,new Map((Array.isArray(o[k])?o[k]:[]).filter(x=>typeof x?.id==='string').map(x=>[x.id,x]))]));if(o.list!==LIST_DATE)for(const id of LIST_OUT)file.items.delete(id);if(o.step!==STEP)takeStep(file.items,MINE,o.step); // an older export gets today's list too
+  const file=Object.fromEntries(Object.keys(saved).map(k=>[k,new Map((Array.isArray(o[k])?o[k]:[]).filter(x=>typeof x?.id==='string').map(x=>[x.id,x]))]));if(o.list!==LIST_DATE)for(const id of LIST_OUT)file.items.delete(id);if(o.step!==STEP)takeStep(file.items,MINE,o.step);if(!o.beauty14)takeBeauty(file.items,new Set([...before.items.keys(),...dead0])); // an older export gets today's list too
   fill(Object.fromEntries(Object.keys(saved).map(k=>[k,new Map([...before[k],...file[k]])])),[...new Set([...dead0,...(Array.isArray(o.dead)?o.dead:[]).filter(x=>typeof x==='string')])]);
   const n=[...file.items.keys()].filter(id=>saved.items.has(id)).length;toast(`Imported ${n} ${n===1?'piece':'pieces'}`,'Undo',()=>fill(before,dead0),9000)};
 // removed pieces stay in saved.items with gone set, and nothing outside the Removed list sees them
