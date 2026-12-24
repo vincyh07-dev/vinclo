@@ -206,7 +206,8 @@ const tall=(l,min)=>Math.max(min,...l.map(i=>{const a=dims(i);return a.h+(a.hang
 // every shelf on Everything is split by type, each with its name above. A piece is dragged within its own type.
 // Clothes follow the order of CATS. The others follow the order I dragged them into, so sorted pieces stay where they are.
 function byType(l,hang){const c=l[0]?.cat,all0=hang?null:[...l].sort(byAdded),mine=all0?.some((i,n)=>i!==l[n]),g=Object.entries(CATS[c]?.subs||{}).map(([s,n])=>({n,x:l.filter(i=>i.sub===s)})).filter(r=>r.x.length);
-  if(mine){const mid=r=>l.indexOf(r.x[r.x.length>>1]);g.sort((a,b)=>mid(a)-mid(b))}
+  if(mine){const mid=r=>l.indexOf(r.x[r.x.length>>1]);g.sort((a,b)=>mid(a)-mid(b));
+    const s=g.findIndex(r=>r.x[0].sub==='treat'),k=g.findIndex(r=>r.x[0].sub==='cleanse');if(k>=0&&s>k)g.splice(k,0,...g.splice(s,1))} // serums always come before cleansers
   let was=null;return g.map(r=>{const m=was?`margin-left:max(${hang?44:10}px,${Math.round(was.n.length*7.4+20-was.x.length*(hang?26:24)-(hang?0:24))}px - ${was.x.reduce((a,i)=>a+dims(i).w,0).toFixed(0)}*var(--u))`:'';was=r;return`<span class="rl" style="${m}"><b>${r.n}</b></span>${r.x.map(i=>piece(i)).join('')}`}).join('')}
 const stage=(l,hang,cap=1)=>`<div class="stage wall"><div class="grab">${hang?`<div class="rail ${l.length<4?'few':''}" style="--m:${tall(l,235)}"><div class="rod"></div>${cat?l.map(i=>piece(i)).join(''):byType(l,1)}</div>`:`<div class="ledge ${cat?'':'named'}" style="--m:${tall(l,150)}">${cat?l.map(i=>piece(i)).join(''):byType(l)}</div>`}</div>${cap?capt:''}</div>`;
 const grid=l=>`<div class="idx">${l.map(i=>`<button class="it ${isHang(i)?'':'shelfy'}" data-id="${esc(i.id)}"><span class="pic wall"><img src="${esc(src(i))}" alt="" loading="lazy"></span><b>${esc(i.name)}</b><small>${esc([i.brand,i.via].filter(Boolean).join(', '))}</small></button>`).join('')}</div>`;

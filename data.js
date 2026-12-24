@@ -6,7 +6,7 @@ const CATS={
  accessories:{n:'Accessories',subs:{jewelry:'Jewelry',hats:'Hats',sunglasses:'Sunglasses',hair_acc:'Hair accessories',belts:'Belts'}},
  makeup:{n:'Makeup',subs:{lips:'Lips',eyes:'Eyes',cheeks:'Cheeks',face:'Face',nails:'Nails'}},
  perfume:{n:'Perfume',subs:{floral:'Floral',fresh:'Fresh',woody:'Woody',gourmand:'Gourmand'}},
- skincare:{n:'Skin and hair',subs:{cleanse:'Cleansers',tone:'Toners and mists',treat:'Serums and treatments',moisturize:'Moisturizers',hand:'Hand care',sun:'Sunscreen',mask:'Masks',body:'Body care',hair:'Hair care'}}};
+ skincare:{n:'Skin and hair',subs:{treat:'Serums and treatments',cleanse:'Cleansers',tone:'Toners and mists',moisturize:'Moisturizers',hand:'Hand care',sun:'Sunscreen',mask:'Masks',body:'Body care',hair:'Hair care'}}};
 const SEASONS=['spring','summer','fall','winter'],OCC={everyday:'Everyday',work:'Work',party:'Going out',formal:'Formal'};
 const BEAUTY=['makeup','perfume','skincare'];
 const THEMES={noir:'Noir',bordeaux:'Bordeaux',olive:'Olive',stone:'Stone'};
