@@ -1,0 +1,339 @@
+{
+ "pictures": {
+  "tb-swim-navy": "tb-swim-navy-real",
+  "ur-shorts": "ur-shorts-real",
+  "doffsept-bomber": "doffsept-bomber-real",
+  "fog-sweat": "fog-sweat-real",
+  "mascara-lilac": "mascara-lilac-real",
+  "mlb-beanie": "mlb-beanie-real",
+  "joocyee-c33": "joocyee-c33-real",
+  "dear-dahlia": "dear-dahlia-real",
+  "timage": "timage-real",
+  "tn-hoodie": "tn-hoodie-real",
+  "ins-zip": "ins-zip-real",
+  "znzw-cargo": "znzw-cargo-real",
+  "nico-black": "nico-black-real",
+  "nico-light": "nico-light-real",
+  "flare-long": "flare-long-real",
+  "xn-ring": "xn-ring-real",
+  "xn-chain": "xn-chain-real",
+  "joocyee-m302": "joocyee-m302-real",
+  "timage-primer": "timage-primer-real",
+  "boneless-gothic": "boneless-gothic-real",
+  "boneless-signature": "boneless-signature-real",
+  "boneless-washed": "boneless-washed-real",
+  "tb-vintage-flares": "tb-vintage-flares-real",
+  "tb-ice-pants": "tb-ice-pants-real",
+  "tb-yoga-flares": "tb-yoga-flares-real",
+  "tb-mockneck": "tb-mockneck-real",
+  "tb-denim-shorts": "tb-denim-shorts-real",
+  "tb-cap": "tb-cap-real",
+  "tb-tote": "tb-tote-real",
+  "zara": "zara-real",
+  "belle": "belle-real",
+  "tb-slides": "tb-slides-real",
+  "xn-red-hoops": "xn-red-hoops-real",
+  "tb-white-dress": "tb-white-dress-real",
+  "tb-navy-shorts": "tb-navy-shorts-real",
+  "tb-swim": "tb-swim-real",
+  "tb-color-clips": "tb-color-clips-real",
+  "tb-pearl-clips": "tb-pearl-clips-real",
+  "tb-canvas-tote": "tb-canvas-tote-real",
+  "tb-bucket": "tb-bucket-real",
+  "mlb-sneaker-gray": "mlb-sneaker-gray-real",
+  "mlb-sneaker-navy": "mlb-sneaker-navy-real"
+ },
+ "dims": {
+  "tb-swim-navy-real": [
+   300,
+   543
+  ],
+  "ur-shorts-real": [
+   280,
+   357
+  ],
+  "doffsept-bomber-real": [
+   480,
+   756
+  ],
+  "fog-sweat-real": [
+   540,
+   708
+  ],
+  "mascara-lilac-real": [
+   104,
+   319,
+   176
+  ],
+  "mlb-beanie-real": [
+   800,
+   668,
+   138
+  ],
+  "joocyee-c33-real": [
+   239,
+   270,
+   120
+  ],
+  "dear-dahlia-real": [
+   83,
+   322,
+   176
+  ],
+  "timage-real": [
+   334,
+   326,
+   112
+  ],
+  "tn-hoodie-real": [
+   560,
+   515
+  ],
+  "ins-zip-real": [
+   500,
+   630
+  ],
+  "znzw-cargo-real": [
+   380,
+   987
+  ],
+  "nico-black-real": [
+   330,
+   1038
+  ],
+  "nico-light-real": [
+   310,
+   952
+  ],
+  "flare-long-real": [
+   300,
+   1007
+  ],
+  "xn-ring-real": [
+   351,
+   152,
+   56
+  ],
+  "xn-chain-real": [
+   557,
+   800,
+   120
+  ],
+  "joocyee-m302-real": [
+   516,
+   545,
+   108
+  ],
+  "timage-primer-real": [
+   64,
+   253,
+   172
+  ],
+  "boneless-gothic-real": [
+   500,
+   459
+  ],
+  "boneless-signature-real": [
+   440,
+   587
+  ],
+  "boneless-washed-real": [
+   415,
+   591
+  ],
+  "tb-vintage-flares-real": [
+   330,
+   1089
+  ],
+  "tb-ice-pants-real": [
+   270,
+   1015
+  ],
+  "tb-yoga-flares-real": [
+   270,
+   998
+  ],
+  "tb-mockneck-real": [
+   420,
+   467
+  ],
+  "tb-denim-shorts-real": [
+   270,
+   329
+  ],
+  "tb-cap-real": [
+   397,
+   425,
+   112
+  ],
+  "tb-tote-real": [
+   475,
+   800,
+   250
+  ],
+  "zara-real": [
+   672,
+   298,
+   104
+  ],
+  "belle-real": [
+   693,
+   343,
+   88
+  ],
+  "tb-slides-real": [
+   800,
+   487,
+   112
+  ],
+  "xn-red-hoops-real": [
+   701,
+   800,
+   86
+  ],
+  "tb-white-dress-real": [
+   300,
+   930
+  ],
+  "tb-navy-shorts-real": [
+   290,
+   320
+  ],
+  "tb-swim-real": [
+   330,
+   581
+  ],
+  "tb-color-clips-real": [
+   563,
+   800,
+   128
+  ],
+  "tb-pearl-clips-real": [
+   488,
+   800,
+   128
+  ],
+  "tb-canvas-tote-real": [
+   453,
+   800,
+   264
+  ],
+  "tb-bucket-real": [
+   518,
+   800,
+   226
+  ],
+  "mlb-sneaker-gray-real": [
+   800,
+   498,
+   104
+  ],
+  "mlb-sneaker-navy-real": [
+   800,
+   410,
+   92
+  ]
+ },
+ "pieces": [
+  {
+   "id": "fog-sweat",
+   "img": "fog-sweat-real",
+   "cat": "clothing",
+   "sub": "knits",
+   "shape": "sweater",
+   "brand": "Fear of God Essentials",
+   "name": "Essentials embossed logo sweatshirt",
+   "color": "#ddd9d0",
+   "fabric": "",
+   "seasons": [
+    "fall",
+    "winter",
+    "spring"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 3,
+   "price": 112,
+   "notes": "",
+   "shade": "Light oatmeal",
+   "size": "",
+   "todo": "Size to confirm"
+  },
+  {
+   "id": "ur-shorts",
+   "img": "ur-shorts-real",
+   "cat": "clothing",
+   "sub": "bottoms",
+   "shape": "trousers",
+   "brand": "Urban Revivo",
+   "name": "Chain Detail Shorts, gold chain belt",
+   "color": "#1a1a1b",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "party"
+   ],
+   "warm": 0,
+   "price": 47.9,
+   "notes": "",
+   "shade": "Black",
+   "size": "S"
+  },
+  {
+   "id": "doffsept-bomber",
+   "img": "doffsept-bomber-real",
+   "cat": "clothing",
+   "sub": "outerwear",
+   "shape": "funnel",
+   "brand": "doffsept",
+   "name": "Faux Leather Cropped Bomber, collared",
+   "color": "#3a241d",
+   "fabric": "Faux leather",
+   "seasons": [
+    "spring",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "party"
+   ],
+   "warm": 2,
+   "price": 0,
+   "notes": "",
+   "shade": "Dark brown",
+   "size": "",
+   "todo": "Size and price to add"
+  },
+  {
+   "id": "tb-swim-navy",
+   "img": "tb-swim-navy-real",
+   "cat": "clothing",
+   "sub": "swim",
+   "shape": "swim",
+   "brand": "水笑",
+   "name": "Two piece swim set, ruffle top and skirt, leaf print",
+   "color": "#1c2145",
+   "fabric": "",
+   "seasons": [
+    "summer"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "¥21.97 plus ¥2.50 shipping, ordered 2021-07-25, fits 80 to 95 斤",
+   "shade": "Navy 藏青色",
+   "size": "M",
+   "via": "Taobao"
+  }
+ ]
+}
