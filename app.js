@@ -1,0 +1,445 @@
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('pend:'+k))??d}catch{return d}},keep=(k,v)=>{try{localStorage.setItem('pend:'+k,JSON.stringify(v));return true}catch{toast('This browser is out of space, so that change is not saved. Export a copy, then free some space.');return false}};
+const iso=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,day=(s,n=0)=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d+n)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6),money=n=>'$'+(+n||0).toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const F=c=>Math.round(c*9/5+32),deg=c=>`${F(c)}°F / ${Math.round(c)}°C`,cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
+const ui=Object.assign({theme:'noir',layout:'rail',season:'',occ:'',show:'',color:'',brand:''},load('ui',{}));
+let cat='',sub='',q='';
+const saved={items:new Map(),looks:new Map(),trips:new Map(),bags:new Map(),prefs:new Map()};let loaded=false;const calm=matchMedia('(prefers-reduced-motion:reduce)');
+
+/* ---------- storage: photos in IndexedDB, everything else in localStorage ---------- */
+const keepAll=k=>keep(k,[...saved[k].values()]);
+let shelf=null;const urls=new Map(); // photo id -> object URL
+const ask=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const photos=mode=>shelf.transaction('photos',mode).objectStore('photos');
+async function openPhotos(){try{const r=indexedDB.open('penderie',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos');shelf=await ask(r);
+  const [ks,vs]=await Promise.all([ask(photos('readonly').getAllKeys()),ask(photos('readonly').getAll())]);ks.forEach((k,n)=>urls.set(k,URL.createObjectURL(vs[n])))}catch{shelf=null}}
+async function savePhoto(id,blob){await ask(photos('readwrite').put(blob,id));if(urls.has(id))URL.revokeObjectURL(urls.get(id));urls.set(id,URL.createObjectURL(blob));return'idb:'+id}
+const FIRST45='oak-funnel oak-square oak-ribbed oak-vest oak-polo oak-jersey oak-hoodie burberry-scarf armani-balm tower-gloss rhode-tanline rare-neutral judydoll-all toofaced ct-dreams nars-narsissist nars-duo-1 nars-duo-2 pt-winter pt-matte tf-leopard mascara-jp mascara-lilac mascara-judydoll caliray ooo-contour fenty-amber tcfs-01 tcfs-09 ct-powder laneige-powder nars-powder saie-spray penhaligon bvlgari tamburins jomalone dior tower-spray torriden-pads torriden-serum centella numbuzin laneige-cream ouai-hand'.split(' ');
+const MINE=new Set(MY_ITEMS.map(o=>o.id));
+const dead=new Set(load('dead',[]));let notice=null; // ids deleted for good, which never come back
+// What the list in my-items.js decides. Pictures, wears, favorites, notes and everything else stay as they are in this browser.
+const LISTED=['cat','sub','brand','name','shade','size','seasons','warm','price','todo','added'];
+function takeList(m,known){for(const id of LIST_OUT)m.delete(id);
+  for(const o of MY_ITEMS){const c=m.get(o.id);if(!c){if(!known.has(o.id)&&!dead.has(o.id))m.set(o.id,{...o});continue}
+    const n={...c};for(const k of LISTED)if(o[k]||!['shade','size','price'].includes(k))n[k]=o[k]; // a blank in the list never erases something I filled in here
+    if(n.size&&n.todo==='Size to add')n.todo='';m.set(o.id,n)}}
+// The same brand, name and shade twice: the copy I added goes to Removed pieces, and what only it knew moves to the one that stays.
+const plain=s=>String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+// The second update, also brought in once: where a piece was bought, and the cargo pants I identified.
+const STEP='148';
+function takeStep(m){for(const n of MY_ITEMS){const c=m.get(n.id);if(!c)continue;const o={...c};if(n.via&&!o.via)o.via=n.via;
+    if(n.id==='jomalone'&&!o.size)o.size=n.size;
+    if(n.id==='znzw-cargo'){for(const k of['brand','name','size','todo'])o[k]=n[k];if(!(o.notes||'').includes(n.notes))o.notes=[o.notes,n.notes].filter(Boolean).join('\n')}
+    m.set(n.id,o)}}
+function dropDoubles(m){const kept=new Map(),swap=[];
+  for(const i of [...m.values()].sort((a,b)=>MINE.has(b.id)-MINE.has(a.id)||(a.added||0)-(b.added||0))){if(i.gone||!plain(i.brand)||!plain(i.name))continue;
+    const key=[i.brand,i.name,i.shade,!!i.wish].map(plain).join('|'),l=kept.get(key)||[],id=l.find(x=>{const s=plain(m.get(x).size),t=plain(i.size);return!s||!t||s===t});
+    if(!id||MINE.has(i.id)){kept.set(key,[...l,i.id]);continue}
+    const n={...m.get(id)};for(const k of['wears','last','log','fav','notes','opened','pao','size','price','fabric','via'])if(!n[k]||n[k].length===0)if(i[k])n[k]=i[k];if(n.left==null&&i.left!=null)n.left=i.left;
+    if(i.photo&&!n.photo&&!DIMS[id]){n.photo=i.photo;n.ar=i.ar}m.set(id,n);m.set(i.id,{...i,gone:true,goneAt:new Date().toISOString()});swap.push([i.id,id])}
+  return swap}
+function localLoad(){for(const k in saved)for(const o of load(k,[]))saved[k].set(o.id,o);
+  // a piece that was waiting for a photo is finished once its picture is in img/
+  let got=0;for(const[id,o]of saved.items)if(DIMS[id]&&/Photo to add/.test(o.todo||'')){got++;saved.items.set(id,{...o,todo:['xn-cross','hamming-03'].includes(id)&&MY_ITEMS.find(x=>x.id===id).todo||o.todo.replace(/(\. )?Photo to add/,'').trim()})}
+  const hood=saved.items.get('oak-hoodie');if(hood?.notes==='The picture shows the hoodie in grey, yours is navy.'){got++;saved.items.set('oak-hoodie',{...hood,notes:''})} // its picture is navy now
+  // pieces that are now identified, unless I already changed them myself
+  for(const[id,k,was]of[['tcfs-09','name','Product to confirm, 09'],['tf-leopard','todo','Photo is a close match, confirm the quad'],['tf-leopard','todo','Check it is 26 Leopard Sun'],['mufe-y225','name','Ultra HD Foundation'],['lilybyred','name','Lip tint'],['givenchy-11','name','Rose Perfecto'],['ouai-hand','name','Hand Lotion'],['tamburins','name','Holy Metal'],['mlb-beanie','shade','Cream']]){const o=saved.items.get(id),n=MY_ITEMS.find(x=>x.id===id);if(o?.[k]===was){got++;saved.items.set(id,{...o,sub:n.sub,name:n.name,shade:n.shade||o.shade,color:n.color,shape:n.shape,size:o.size||n.size,todo:n.todo})}}
+  if(got)keepAll('items');
+  // Every new LIST_DATE is merged once. After that only ids this browser has never seen are added, so my edits and removals stay.
+  const known=new Set(load('known',load('seeded',false)?FIRST45:[]));
+  const addNew=()=>{const l=MY_ITEMS.filter(o=>!known.has(o.id)&&!dead.has(o.id)&&!saved.items.has(o.id));for(const o of l)saved.items.set(o.id,{...o});return l.length};
+  if(load('list','')!==LIST_DATE||load('step','')!==STEP){if(load('list','')!==LIST_DATE)takeList(saved.items,known);else addNew();takeStep(saved.items);const swap=dropDoubles(saved.items);if(!keepAll('items'))return;
+    if(swap.length){for(const k of['bags','looks','trips']){for(const[id,o]of saved[k]){let t=JSON.stringify(o);for(const[a,b]of swap)t=t.split(JSON.stringify(a)).join(JSON.stringify(b));const n=JSON.parse(t);if(k==='bags')n.items=n.items.filter((x,j)=>n.items.findIndex(y=>y.id===x.id)===j);saved[k].set(id,n)}keepAll(k)}
+      notice=`${swap.length} ${swap.length===1?'duplicate':'duplicates'} moved to Removed pieces`}
+    keep('list',LIST_DATE);keep('step',STEP)}
+  else if(addNew()&&!keepAll('items'))return;
+  keep('known',[...new Set([...known,...MINE])]);keep('seeded',true)}
+function put(k,o){saved[k].set(o.id,o);keepAll(k);render()}
+function del(k,id){saved[k].delete(id);keepAll(k);render()}
+async function connect(){localLoad();await openPhotos();loaded=true;render();if(notice)toast(notice,'Show',openGone,9000);
+  // a photo no piece uses any more is cleared out on the next visit
+  if(shelf){const used=new Set([...saved.items.values()].map(i=>i.photo));for(const id of urls.keys())if(!used.has('idb:'+id)){photos('readwrite').delete(id);URL.revokeObjectURL(urls.get(id));urls.delete(id)}}}
+
+/* ---------- export and import ---------- */
+const asData=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
+async function backup(){const o={app:'Penderie',version:1,saved:new Date().toISOString()};for(const k in saved)o[k]=[...saved[k].values()];o.dead=[...dead];o.list=LIST_DATE;o.step=STEP;o.photos={};
+  if(shelf)for(const i of o.items)if(i.photo?.startsWith('idb:')){const id=i.photo.slice(4),b=await ask(photos('readonly').get(id));if(b)o.photos[id]=await asData(b)}return o}
+$('#x-out').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(await backup(),null,1)],{type:'application/json'}));a.download=`penderie-${iso()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Exported everything, photos included')};
+$('#x-in').onclick=()=>$('#x-file').click();
+$('#x-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let o;try{o=JSON.parse(await f.text());if(!Array.isArray(o.items)||o.items.some(i=>typeof i?.id!=='string'||!CATS[i.cat]))throw 0}catch{return toast('That file is not a Penderie export, so nothing changed.')}
+  const before=Object.fromEntries(Object.keys(saved).map(k=>[k,new Map(saved[k])])),dead0=[...dead];
+  try{for(const[id,d]of Object.entries(o.photos||{}))if(/^data:image\//.test(d)&&shelf)await savePhoto(id,await(await fetch(d)).blob())}catch{return toast('The photos in that file could not be read, so nothing changed.')}
+  const fill=(m,gone)=>{dead.clear();gone.forEach(id=>dead.add(id));keep('dead',gone);for(const id of gone)m.items.delete(id);for(const k in saved){saved[k]=m[k];keepAll(k)}bagLive=null;sceneKey='';render()};
+  const file=Object.fromEntries(Object.keys(saved).map(k=>[k,new Map((Array.isArray(o[k])?o[k]:[]).filter(x=>typeof x?.id==='string').map(x=>[x.id,x]))]));if(o.list!==LIST_DATE)takeList(file.items,MINE);if(o.step!==STEP)takeStep(file.items); // an older export gets today's list too
+  fill(Object.fromEntries(Object.keys(saved).map(k=>[k,new Map([...before[k],...file[k]])])),[...new Set([...dead0,...(Array.isArray(o.dead)?o.dead:[]).filter(x=>typeof x==='string')])]);
+  const n=[...file.items.keys()].filter(id=>saved.items.has(id)).length;toast(`Imported ${n} ${n===1?'piece':'pieces'}`,'Undo',()=>fill(before,dead0),9000)};
+// removed pieces stay in saved.items with gone set, and nothing outside the Removed list sees them
+const all=()=>[...saved.items.values()].filter(i=>!i.gone);
+const byId=id=>{const i=saved.items.get(id);return i&&!i.gone?i:undefined},own=()=>all().filter(i=>!i.wish);
+// a picture that will not load is replaced by the neutral placeholder, never left broken
+addEventListener('error',e=>{const t=e.target;if(t?.tagName!=='IMG'||t.dataset.blank)return;t.dataset.blank=1;const h=t.closest('[data-id],[data-open],[data-p],[data-gone]'),i=h&&saved.items.get(h.dataset.id||h.dataset.open||h.dataset.p||h.dataset.gone);t.src=placeholder(i?.sub||'').src},true);
+const src=i=>!i.photo?art(i).src:i.photo.startsWith('idb:')?urls.get(i.photo.slice(4))||placeholder(i.sub).src:/^(data:image\/|blob:)/.test(i.photo)?i.photo:placeholder(i.sub).src;
+const isHang=i=>i.cat==='clothing',beauty=i=>BEAUTY.includes(i.cat);
+const dims=i=>i.photo?{w:(i.ar||.55)*(isHang(i)?340:170),h:isHang(i)?340:170,hang:isHang(i),bare:true}:art(i);
+const expiry=i=>i.opened&&i.pao?(()=>{const d=day(i.opened);d.setMonth(d.getMonth()+ +i.pao);return d})():null,soon=i=>{const e=expiry(i);return beauty(i)&&((e&&e-new Date()<30*864e5)||(i.left!=null&&i.left<=20))};
+
+let tt;function toast(m,label,fn,ms=5000){const t=$('#toast');t.textContent=m;if(label){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{t.hidden=true;fn()};t.append(b)}t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,ms)}
+function setUI(o){Object.assign(ui,o);keep('ui',ui);render()}
+
+/* ---------- colour ---------- */
+const hsl=h=>{const n=parseInt(okHex(h).slice(1),16),r=(n>>16)/255,g=(n>>8&255)/255,b=(n&255)/255,M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m,l=(M+m)/2;let H=0;if(d)H=M===r?(g-b)/d%6:M===g?(b-r)/d+2:(r-g)/d+4;return[(H*60+360)%360,d?d/(1-Math.abs(2*l-1)):0,l]};
+const neutral=c=>{const[h,s,l]=hsl(c);return s<.22||l>.86||l<.16||(h>18&&h<48&&s<.55)};
+const colorSort=(a,b)=>{const x=hsl(a.color),y=hsl(b.color),nx=neutral(a.color),ny=neutral(b.color);return nx-ny||(nx?y[2]-x[2]:x[0]-y[0])};
+const goes=(a,b)=>{if(neutral(a)||neutral(b))return 1;const d=Math.abs(hsl(a)[0]-hsl(b)[0]),h=Math.min(d,360-d);return h<32?1.1:h>145?.7:h>95?.1:-.7};
+
+/* ---------- closet ---------- */
+const FAM={Black:'#141315',Grey:'#77777a',Ivory:'#ece6da',Camel:'#b08a5e',Brown:'#4a2c20',Red:'#7a1622',Rose:'#c98577',Green:'#3f4a34',Blue:'#2c4166',Violet:'#5b4467'};
+const family=c=>{const[h,s,l]=hsl(c);if(l<.13)return'Black';if(l>.8)return'Ivory';if(s<.1)return l<.17?'Black':'Grey';if(h>=345||h<14)return l>.5?'Rose':l<.2&&s<.45&&h<30&&h>10?'Brown':'Red';if(h<62)return l<.33?'Brown':l>.72&&s<.5?'Ivory':'Camel';if(h<170)return'Green';if(h<262)return'Blue';return'Violet'};
+const SHOW={fav:['Favorites',i=>i.fav],unworn:['Rarely worn',i=>!beauty(i)&&(i.wears||0)<=2],soon:['Use up soon',i=>soon(i)],wish:['Wishlist',i=>i.wish],todo:['To finish',i=>!!i.todo]};
+function match(o={}){const f={cat,sub,season:ui.season,occ:ui.occ,show:ui.show,color:ui.color,brand:ui.brand,q,...o};
+  let l=all().filter(i=>(f.show==='wish'?i.wish:!i.wish)&&(!f.cat||i.cat===f.cat)&&(!f.sub||i.sub===f.sub)&&(!f.season||(i.seasons||[]).includes(f.season))&&(!f.occ||(i.occ||[]).includes(f.occ))&&(!f.color||family(i.color)===f.color)&&(!f.brand||i.brand===f.brand)&&(!SHOW[f.show]||SHOW[f.show][1](i)));
+  if(f.q){const w=f.q.toLowerCase().split(/\s+/);l=l.filter(i=>{const t=[i.name,i.brand,i.via,i.shade,i.size,i.notes,i.fabric,i.todo,CATS[i.cat]?.n,CATS[i.cat]?.subs[i.sub]].join(' ').toLowerCase();return w.every(x=>t.includes(x))})}
+  return l.sort((a,b)=>(b.added>1e9)-(a.added>1e9)||(a.added||0)-(b.added||0))}
+const meta=i=>i.todo?i.todo:i.wish?`Wishlist${i.price?', '+money(i.price):''}`:beauty(i)?(i.left!=null?i.left+'% left':i.wears?`Used ${i.wears} ${i.wears==1?'time':'times'}`:i.shade||'Not logged yet'):i.wears?`Worn ${i.wears} ${i.wears==1?'time':'times'}`:'Not worn yet';
+const piece=(i,st='')=>{const a=dims(i);return`<button class="it ${a.hang?'':'shelfy'} ${a.bare&&a.hang?'hung':''}" data-id="${esc(i.id)}" style="--w:${a.w.toFixed(0)};--h:${a.h.toFixed(0)};${st}" aria-label="${esc(i.name)}"><img src="${esc(src(i))}" alt="" draggable="false"></button>`};
+const capt='<div class="cap"><span class="cn"></span></div>';
+// --m is the tallest piece on this shelf, so everything keeps its relative size and still fills the height
+const tall=(l,min)=>Math.max(min,...l.map(i=>{const a=dims(i);return a.h+(a.hang&&a.bare?26:0)})).toFixed(0);
+const stage=(l,hang,cap=1)=>`<div class="stage wall"><div class="grab">${hang?`<div class="rail ${l.length<4?'few':''}" style="--m:${tall(l,235)}"><div class="rod"></div>${l.map(i=>piece(i)).join('')}</div>`:`<div class="ledge" style="--m:${tall(l,150)}">${l.map(i=>piece(i)).join('')}</div>`}</div>${cap?capt:''}</div>`;
+const grid=l=>`<div class="idx">${l.map(i=>`<button class="it ${isHang(i)?'':'shelfy'}" data-id="${esc(i.id)}"><span class="pic wall"><img src="${esc(src(i))}" alt="" loading="lazy"></span><b>${esc(i.name)}</b><small>${esc([i.brand,i.via].filter(Boolean).join(', '))}</small></button>`).join('')}</div>`;
+// one row per type, so a whole section is visible without opening anything
+const rows=(l,f)=>Object.entries(CATS[cat].subs).map(([s,n])=>{const x=l.filter(i=>i.sub===s);return x.length?`<div class="srow" id="row-${s}"><div class="sl"><h2>${n}</h2><small>${x.length}</small></div><div class="sc">${f(x)}</div></div>`:''}).join('');
+const L={
+ rail(l){return cat?rows(l,x=>stage(x,cat==='clothing')):''},
+ index:l=>cat?rows(l,grid):`<div class="pad">${grid(l)}</div>`,
+ flatlay(l){const pos=layPos(),n=l.length,W=$('main').clientWidth,cols=Math.max(3,Math.min(10,Math.round(Math.sqrt(n*W/560)))),rows=Math.ceil(n/cols),H=Math.max(560,rows*(W<700?150:215)),z=Math.min(.95,W/cols/215);
+  return`<div class="lay wall" style="height:${H}px">${l.map((i,j)=>{const r=(j*7919%97)/97,p=pos[i.id]||[((j%cols)+.12+r*.3)/cols*95,(Math.floor(j/cols)+.03+(1-r)*.12)/rows*92,(r-.5)*18];return piece(i,`left:${+p[0]}%;top:${+p[1]}%;rotate:${+p[2]}deg;z-index:${j};--z:${dims(i).hang?z*.62:z*.95}`)}).join('')}</div><p class="note pad">Drag pieces to arrange them. Tap one to open it. With the keyboard, use the arrow keys. <button class="link" id="tidy">Tidy up</button></p>`}};
+const layPos=()=>saved.prefs.get('flatlay')?.pos||load('pos2',{}),saveLay=pos=>{layQuiet=true;put('prefs',{id:'flatlay',pos})};let layQuiet=false;
+const press=(v,c)=>`aria-pressed="${v===c}"`;let sceneKey='';
+const filtersOn=()=>[ui.occ&&OCC[ui.occ],ui.color,ui.brand,ui.show&&SHOW[ui.show]?.[0],q&&`“${q}”`].filter(Boolean);
+function tabs(){$('#tabs').hidden=page!=='closet';if(page!=='closet')return;
+  $('#cats').innerHTML=[['','Everything'],...Object.entries(CATS).filter(([k])=>k===cat||all().some(i=>i.cat===k)).map(([k,v])=>[k,v.n])].map(([k,n])=>`<button data-go="${k}" ${press(k,cat)}>${n}</button>`).join('');
+  const s=cat&&ui.layout!=='flatlay'?Object.entries(CATS[cat].subs).map(([k,n])=>[k,n,match({cat,sub:k}).length]).filter(r=>r[2]):[];$('#jump').classList.toggle('none',!s.length);$('#jump').innerHTML=s.map(([k,n,x])=>`<button data-jump="${k}">${n}</button>`).join('');spy();document.documentElement.style.setProperty('--top',topH()+'px')}
+const topH=()=>(getComputedStyle($('header')).position==='sticky'?$('header').offsetHeight:0)+$('#tabs').offsetHeight;
+function jump(s,smooth=true){const r=$('#row-'+s);if(r)scrollTo({top:r.getBoundingClientRect().top+scrollY-topH()-10,behavior:smooth&&!calm.matches?'smooth':'auto'})}
+function spy(){const b=$$('#jump button');if(!b.length)return;const y=topH()+140;let on=b[0];for(const x of b){const r=$('#row-'+x.dataset.jump);if(r&&r.getBoundingClientRect().top<y)on=x}if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)on=b.at(-1);b.forEach(x=>x.setAttribute('aria-pressed',x===on))}
+const opening=()=>'<div class="empty wall"><b>Opening your closet</b></div>';
+function closet(){
+  if(!loaded){$('#title').textContent=cat?CATS[cat].n:'Closet';$('#scene').innerHTML=opening();$('#panels').innerHTML=$('#next').innerHTML='';sceneKey='';return}
+  const l=match({sub:''}),on=filtersOn();
+  $('#title').textContent=`${cat?CATS[cat].n:'Closet'}, ${l.length} ${l.length===1?'piece':'pieces'}`;
+  $('#seasons').innerHTML=[['','All year'],...SEASONS.map(s=>[s,cap(s)])].map(([k,n])=>`<button data-season="${k}" ${press(k,ui.season)}>${n}</button>`).join('');
+  $('#views').innerHTML=Object.entries(LAYOUTS).map(([k,n])=>`<button data-layout="${k}" ${press(k,ui.layout)}>${n}</button>`).join('');$('#openf').textContent=on.length?'Filter: '+on.join(', '):'Filter';$('#openf').setAttribute('aria-pressed',!!on.length);
+  $('#v-closet').dataset.l=l.length?ui.layout:'rail';
+  const ks=Object.keys(CATS).filter(k=>match({cat:k,sub:''}).length),cs0=Object.keys(CATS),nx=cat&&[...cs0.slice(cs0.indexOf(cat)+1),...cs0].find(k=>ks.includes(k));$('#next').innerHTML=nx&&nx!==cat?`<button data-go="${nx}"><span>Next</span><b>${CATS[nx].n}</b></button>`:'';
+  $('#foot').textContent=`${l.length} ${l.length===1?'piece':'pieces'}. Saved in this browser only.`;
+  $('#pickb').hidden=!l.length&&!picking;
+  const key=JSON.stringify([ui.layout,cat,l,ui.layout==='flatlay'?layPos():0]);if(layQuiet){layQuiet=false;sceneKey=key}if(key===sceneKey)return;sceneKey=key;
+  const none=cat&&!all().some(i=>i.cat===cat);$('#scene').innerHTML=l.length?L[ui.layout](l):none?`<div class="empty wall"><b>No ${CATS[cat].n.toLowerCase()} yet</b>Add your first from a photo.<br><button class="pill" id="add2">Add ${CATS[cat].n.toLowerCase()}</button></div>`:`<div class="empty wall"><b>${all().length?'Nothing matches':'Your rail is empty'}</b>${all().length?'Try another season or clear the filter.':'Add your first piece from a photo.'}<br><button class="pill" id="${all().length?'clr':'add2'}">${all().length?'Clear all filters':'Add piece'}</button></div>`;
+  const showPan=!cat&&ui.layout==='rail';
+  $('#panels').innerHTML=showPan?Object.keys(CATS).map(c=>{const x=l.filter(i=>i.cat===c);if(!x.length)return'';    return`<div class="pan"><div class="phead pad"><h2>${CATS[c].n}</h2><small>${x.length}</small><button data-go="${c}" aria-label="See all ${CATS[c].n.toLowerCase()}">See all</button></div>${stage(x,c==='clothing')}</div>`}).join(''):'';
+  $$('#v-closet .grab').forEach(slide);
+  $$('#v-closet .stage').forEach(s=>{const p=s.querySelectorAll('.it');activate(p[Math.min(p.length-1,s.querySelector('.rail')?2:0)])});stack();if(sub){const s=sub;requestAnimationFrame(()=>jump(s,false))}}
+function activate(e){if(!e)return;const s=e.closest('.stage,.lay,.idx');s?.querySelectorAll('.it.on').forEach(x=>x!==e&&x.classList.remove('on'));e.classList.add('on');const n=s?.querySelector('.cn'),i=n&&byId(e.dataset.id);if(i){n.innerHTML=`<b>${esc(i.name)}</b><br>${esc([i.brand,i.via,i.shade].filter(Boolean).join(', '))}`;}}
+// drag to slide, with the scene gliding on after release
+let justDragged=false;
+function slide(g){let d=null,v=0,raf;g.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;cancelAnimationFrame(raf);d={x:e.clientX,s:g.scrollLeft,m:false,lx:e.clientX,t:e.timeStamp};v=0});
+  const mv=e=>{if(!d)return;const dx=e.clientX-d.x;if(!d.m&&Math.abs(dx)<6)return;if(!d.m){d.m=true;g.classList.add('dragging')}g.scrollLeft=d.s-dx;const dt=Math.max(1,e.timeStamp-d.t);v=.7*v+.3*((d.lx-e.clientX)/dt*16);d.lx=e.clientX;d.t=e.timeStamp};
+  const up=()=>{if(!d)return;const m=d.m;d=null;if(!m)return;justDragged=true;setTimeout(()=>justDragged=false,80);const go=()=>{v*=calm.matches?0:.95;g.scrollLeft+=v;if(Math.abs(v)>.4)raf=requestAnimationFrame(go);else g.classList.remove('dragging')};go()};
+  g._m=mv;g._u=up;
+  // a mouse wheel slides the row, then lets the page scroll once the row reaches its end. Trackpads already slide sideways.
+  g.addEventListener('wheel',e=>{if(e.deltaX||e.ctrlKey||Math.abs(e.deltaY)<(e.deltaMode?1:100))return;const max=g.scrollWidth-g.clientWidth,x=g.scrollLeft;if(e.deltaY>0?x>=max-1:x<=1)return;e.preventDefault();g.scrollBy({left:e.deltaY*(e.deltaMode?40:1.6),behavior:calm.matches?'auto':'smooth'})},{passive:false})}
+addEventListener('pointermove',e=>$$('.grab').forEach(g=>g._m?.(e)));addEventListener('pointerup',()=>$$('.grab').forEach(g=>g._u?.()));addEventListener('pointercancel',()=>$$('.grab').forEach(g=>g._u?.()));
+// panels slide over one another: the one underneath eases back as the next arrives
+let ticking=false;function stack(){const p=$$('.pan');p.forEach((e,i)=>{const n=p[i+1];if(!n)return;const h=e.offsetHeight,r=n.getBoundingClientRect().top-e.getBoundingClientRect().top;e.style.setProperty('--p',Math.max(0,Math.min(1,1-r/h)).toFixed(3))})}
+addEventListener('scroll',()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{ticking=false;stack();spy()})},{passive:true});
+
+const sc=$('#v-closet');let ptr='mouse',drag=null;
+sc.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')activate(e.target.closest('.it'))});
+sc.addEventListener('focusin',e=>{if(e.target.matches('.it:focus-visible'))activate(e.target)});
+sc.addEventListener('pointerdown',e=>{ptr=e.pointerType;const t=e.target.closest('.lay .it');if(!t||picking)return;const b=t.parentElement.getBoundingClientRect();drag={t,b,x:e.clientX,y:e.clientY,l:parseFloat(t.style.left),p:parseFloat(t.style.top),m:false};t.setPointerCapture(e.pointerId);activate(t)});
+sc.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.m&&Math.hypot(dx,dy)<5)return;drag.m=true;drag.t.style.left=Math.max(-4,Math.min(94,drag.l+dx/drag.b.width*100))+'%';drag.t.style.top=Math.max(-3,Math.min(94,drag.p+dy/drag.b.height*100))+'%'});
+const drop=()=>{if(!drag)return;const{t,m}=drag;drag=null;if(m){justDragged=true;setTimeout(()=>justDragged=false,60);keepLay(t)}};
+const keepLay=t=>saveLay({...layPos(),[t.dataset.id]:[parseFloat(t.style.left),parseFloat(t.style.top),parseFloat(t.style.rotate)||0].map(v=>+v.toFixed(2))});
+sc.addEventListener('pointerup',drop);sc.addEventListener('pointercancel',drop);
+const clearAll=()=>{q=$('#f-q').value='';setUI({season:'',occ:'',show:'',color:'',brand:''})};
+sc.addEventListener('click',e=>{const t=e.target.closest('.it');if(t){if(justDragged)return;if(picking){const id=t.dataset.id;picking.delete(id)||picking.add(id);activate(t);return paintPick()}
+   if(ptr!=='mouse'&&e.detail&&t.closest('.rail,.ledge')&&!t.classList.contains('on'))return activate(t);
+   return openItem(t.dataset.id)}
+  if(e.target.id==='tidy'){const old=layPos();put('prefs',{id:'flatlay',pos:{}});toast('Tidied up','Undo',()=>put('prefs',{id:'flatlay',pos:old}))}if(e.target.id==='clr')clearAll();if(e.target.id==='add2')openEdit()});
+sc.addEventListener('keydown',e=>{const y=e.target.closest('.lay .it'),mv={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(y&&mv&&!picking){e.preventDefault();y.style.left=Math.max(-4,Math.min(94,parseFloat(y.style.left)+mv[0]))+'%';y.style.top=Math.max(-3,Math.min(94,parseFloat(y.style.top)+mv[1]))+'%';clearTimeout(keepLay.t);keepLay.t=setTimeout(()=>keepLay(y),500);return}const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const t=e.target.closest('.it'),n=d>0?t?.nextElementSibling:t?.previousElementSibling;if(n?.matches('.it')){e.preventDefault();n.focus({preventScroll:true});n.scrollIntoView({inline:'center',block:'nearest',behavior:calm.matches?'auto':'smooth'});activate(n)}});
+
+/* ---------- removing pieces ---------- */
+// Remove hides a piece everywhere and keeps its data under Removed pieces, until it is deleted for good there.
+let picking=null;
+const goneList=()=>[...saved.items.values()].filter(i=>i.gone).sort((a,b)=>String(b.goneAt||'').localeCompare(a.goneAt||''));
+function setGone(ids,on){for(const id of ids){const c=saved.items.get(id);if(!c)continue;const n={...c};if(on){n.gone=true;n.goneAt=new Date().toISOString()}else{delete n.gone;delete n.goneAt}saved.items.set(id,n)}keepAll('items');render()}
+function removeThem(ids,keys){const l=ids.map(byId).filter(Boolean);if(!l.length)return;setGone(ids,true);toast(l.length>1?l.length+' pieces removed':l[0].name+' removed','Undo',()=>{setGone(ids,false);if(keys)$('#pickb').focus()},8000);if(keys)$('#toast button').focus()}
+function setPicking(on){picking=on?new Set():null;closetTools()}
+function closetTools(){if(page!=='closet')picking=null;const g=loaded?goneList().length:0;$('#gone').hidden=!g;$('#goneb').textContent='Removed pieces, '+g;paintPick()}
+function paintPick(){const on=!!picking,n=on?picking.size:0;document.body.classList.toggle('picking',on);$('#pickb').textContent=on?'Cancel':'Select';$('#pickbar').hidden=!on;$('#pickrm').disabled=!n;$('#pickn').textContent=n+' selected';
+  $$('#v-closet .it').forEach(e=>{const y=on&&picking.has(e.dataset.id);e.classList.toggle('sel',y);on?e.setAttribute('aria-pressed',y):e.removeAttribute('aria-pressed')})}
+$('#pickb').onclick=()=>setPicking(!picking);
+$('#pickrm').onclick=e=>{const ids=[...picking];setPicking(false);removeThem(ids,!e.detail)};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&picking&&!$('dialog[open]')){setPicking(false);$('#pickb').focus()}});
+const goneDay=i=>i.goneAt?'Removed '+new Date(i.goneAt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'Removed';
+function drawGone(msg='They no longer show in your closet, outfits, trips or stats.'){const l=goneList();$('#gonemsg').textContent=msg;$('#gonebody').innerHTML=l.map(i=>`<div class="gr" data-gone="${esc(i.id)}"><span class="wall"><img src="${esc(src(i))}" alt=""></span><p><b>${esc(i.name)}</b><small>${esc([i.brand,goneDay(i)].filter(Boolean).join(', '))}</small></p><div class="btns"><button class="pill" data-g="back" aria-label="Put back ${esc(i.name)}">Put back</button><button class="link" data-g="kill">Delete for good</button></div></div>`).join('')||'<p>Nothing here now.</p>'}
+function openGone(){drawGone();$('#d-gone').showModal()}
+$('#goneb').onclick=openGone;
+$('#gonebody').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const id=b.closest('[data-gone]').dataset.gone,c=saved.items.get(id),at=goneList().findIndex(i=>i.id===id);if(!c)return drawGone();
+  if(b.dataset.g==='kill'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap to confirm';b.onblur=()=>{delete b.dataset.sure;b.textContent='Delete for good'};b.focus();return}
+  if(b.dataset.g==='kill'){dead.add(id);keep('dead',[...dead]);saved.items.delete(id);keepAll('items');render()}else setGone([id],false);
+  drawGone(c.name+(b.dataset.g==='kill'?' is deleted for good':' is back in your closet'));($$('#gonebody [data-g=back]')[Math.min(at,goneList().length-1)]||$('#d-gone .x')).focus()};
+
+/* ---------- visual filter ---------- */
+function filterBody(){const tile=(k,v,n,l)=>`<button class="tile" data-f="${k}:${v}" ${press(v,ui[k])}><span class="wall">${l[0]?`<img src="${esc(src(l.find(i=>(i.wears||0)>5)||l[0]))}" alt="">`:''}</span><b>${n}</b><small>${l.length}</small></button>`;
+  const used=new Set(),pick=l=>{const x=l.find(i=>!used.has(i.id)&&isHang(i))||l.find(i=>!used.has(i.id))||l[0];if(x)used.add(x.id);return x?[{...x,wears:99},...l.slice(1)]:l};
+  const fam=Object.keys(FAM).map(f=>[f,match({color:f}).length]).filter(f=>f[1]||f[0]===ui.color);
+  $('#fbody').innerHTML=`<h3>Season</h3><div class="tiles">${SEASONS.map(s=>tile('season',s,cap(s),pick(match({season:s})))).join('')}</div><h3>Occasion</h3><div class="tiles">${Object.entries(OCC).map(([k,n])=>tile('occ',k,n,pick(match({occ:k})))).join('')}</div>
+  <h3>Color</h3><div class="sw">${fam.map(([f])=>`<button data-f="color:${f}" ${press(f,ui.color)} style="background:${FAM[f]};box-shadow:inset 0 0 0 1px #8885" aria-label="${f}" title="${f}"></button>`).join('')}</div><p class="note swn">${ui.color||fam.map(f=>f[0]).join(', ')}</p>
+  <h3>Brand</h3><div class="chips brands">${[...new Set(all().map(i=>i.brand).filter(Boolean))].sort((a,b)=>a.localeCompare(b)).map(b=>`<button data-f="brand:${esc(b)}" ${press(b,ui.brand)}>${esc(b)}</button>`).join('')}</div>
+  <h3>Status</h3><div class="tiles">${Object.entries(SHOW).map(([k,[n]])=>[k,n,match({show:k})]).map(r=>tile('show',r[0],r[1],pick(r[2]))).join('')}</div>`;
+  const n=match().length;$('#f-show').textContent=`Show ${n} ${n===1?'piece':'pieces'}`}
+$('#openf').onclick=()=>{filterBody();$('#d-filter').showModal()};// search always covers the whole closet, whatever section is open
+const everywhere=()=>{if(page!=='closet'||cat){cat='';sub='';location.hash='closet'}};$('#find').onclick=()=>{everywhere();filterBody();$('#d-filter').showModal();$('#f-q').focus()};
+$('#fbody').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;const c=b.dataset.f.indexOf(':'),k=b.dataset.f.slice(0,c),v=b.dataset.f.slice(c+1);setUI({[k]:ui[k]===v?'':v});const f=b.dataset.f;filterBody();$$('#fbody [data-f]').find(x=>x.dataset.f===f)?.focus()};
+$('#f-clear').onclick=()=>{clearAll();filterBody()};$('#f-q').oninput=e=>{q=e.target.value.trim();if(q)everywhere();render();filterBody()};
+
+/* ---------- item card ---------- */
+const wore=i=>({...i,wears:(i.wears||0)+1,last:iso(),log:[...(i.log||[]),iso()]});
+function openItem(id){const i=byId(id);if(!i)return;const d=$('#d-item'),x=expiry(i),cpw=i.price&&i.wears?i.price/i.wears:0;
+  const care=i.cat==='skincare',mates=own().filter(o=>o.id!==i.id&&(o.cat==='skincare')===care&&o.sub!==i.sub&&!(['tops','knits'].includes(i.sub)&&['tops','knits'].includes(o.sub))&&!(i.sub==='dresses'&&['tops','bottoms'].includes(o.sub))&&!(o.sub==='dresses'&&['tops','bottoms'].includes(i.sub))).map(o=>[o,goes(i.color,o.color)+(o.seasons||[]).filter(s=>(i.seasons||[]).includes(s)).length*.25+((o.occ||[]).some(s=>(i.occ||[]).includes(s))?.8:0)-Math.abs((o.warm||0)-(i.warm||0))*.1]).sort((a,b)=>b[1]-a[1]).reduce((r,[o])=>(r.filter(z=>z.sub===o.sub).length||r.push(o),r),[]).slice(0,6);
+  const rows=[['Type',CATS[i.cat]?.subs[i.sub]],['Brand',i.brand],['Bought from',i.via],[beauty(i)?'Shade':'Color',i.shade],['Size',i.size],['Fabric',cap(i.fabric)],['Warmth',['clothing','shoes'].includes(i.cat)?WARM[i.warm||0]:''],['Seasons',(i.seasons||[]).length===4?'All year':(i.seasons||[]).map(cap).join(', ')],['Good for',(i.occ||[]).map(o=>OCC[o]).join(', ')],['Price',i.price?money(i.price):''],[beauty(i)?'Cost per use':'Cost per wear',cpw?money(cpw):i.price&&!i.wish?'After the first '+(beauty(i)?'use':'wear'):''],[beauty(i)?'Used':'Worn',i.wish?'':`${i.wears||0} times${i.last?', last on '+day(i.last).toLocaleDateString('en-US',{month:'short',day:'numeric'}):''}`],['Opened',beauty(i)&&(i.opened?day(i.opened).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'Not set')],['Lasts',beauty(i)&&(i.pao?i.pao+' months':'Not set')],['Best before',x?x.toLocaleDateString('en-US',{month:'long',year:'numeric'})+(x<new Date()?' (past)':''):''],['Notes',i.notes]].filter(r=>r[1]);
+  d.innerHTML=`<div class="det ${isHang(i)?'':'shelfy'}"><div class="pic wall ${isHang(i)?'':'shelfy'}"><img src="${esc(src(i))}" alt="${esc(i.name)}"></div><div class="dt"><button class="x" data-close aria-label="Close">×</button><h2>${esc(i.name)}</h2>${i.todo?`<div class="todo"><span><b>To finish</b> ${esc(i.todo)}</span><span class="btns"><button class="link" data-a="edit">Fill in</button><button class="link" data-a="done">Mark finished</button></span></div>`:''}${beauty(i)&&!i.wish?`<label class="range">${i.left!=null?+i.left+'% left':'Amount left, not set'}<input id="lv" type="range" min="0" max="100" step="5" value="${+(i.left??100)}"></label>`:''}<dl>${rows.map(r=>`<div><dt>${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl>
+  <div class="btns">${i.wish?'<button class="pill solid" data-a="got">I bought it</button>':`<button class="pill solid" data-a="wear">${beauty(i)?'Used today':'Wore it today'}</button>`}<button class="pill" data-a="fav" aria-pressed="${!!i.fav}">${i.fav?'Remove favorite':'Favorite'}</button>${beauty(i)||i.wish?'':'<button class="pill" data-a="mix">Build a look</button>'}${i.wish?'':'<button class="pill" data-a="pack">Pack</button>'}<button class="pill" data-a="edit">Edit</button><button class="pill" data-a="remove">Remove</button></div>
+  ${mates.length?`<div><h3>Goes with</h3><div class="mini scroll">${mates.map(m=>`<button class="wall" data-open="${esc(m.id)}" aria-label="${esc(m.name)}"><img src="${esc(src(m))}" alt=""></button>`).join('')}</div></div>`:''}</div></div>`;d.scrollTop=0;
+  d.onclick=e=>{const o=e.target.closest('[data-open]');if(o)return openItem(o.dataset.open);const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;const c=byId(id);
+    if(a==='wear'){put('items',wore(c));openItem(id);toast('Logged for today','Undo',()=>put('items',c))}
+    if(a==='fav'){put('items',{...c,fav:!c.fav});openItem(id)}if(a==='got'){put('items',{...c,wish:false});openItem(id)}
+    if(a==='done'){put('items',{...c,todo:''});openItem(id);toast('Marked finished','Undo',()=>{put('items',c);if(d.open)openItem(id)})}if(a==='edit'){d.close();openEdit(c)}if(a==='pack'){d.close();packMany([id]);toast(c.name+' is in your suitcase','Open',()=>location.hash='suitcase')}if(a==='mix'){d.close();mixWith(c);location.hash='mixer'}
+    if(a==='remove'){d.close();removeThem([id],!e.detail)}};
+  $('#lv')?.addEventListener('change',e=>{put('items',{...byId(id),left:+e.target.value});openItem(id)});
+  if(!d.open)d.showModal()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))e.target.closest('dialog').close();if(e.target.matches('dialog'))e.target.close()});
+
+/* ---------- add and edit ---------- */
+let ed=null,raw=null,cut=null;
+const F1={cat:'clothing',sub:'tops'};
+const radio=(n,l,v)=>l.map(([k,t])=>`<label><input type="radio" name="e-${n}" id="er-${n}-${k}" value="${k}" ${k===v?'checked':''}>${t}</label>`).join('');
+function drawPicks(){$('#e-cats').innerHTML=radio('cat',Object.entries(CATS).map(([k,c])=>[k,c.n]),F1.cat);$('#e-subs').innerHTML=radio('sub',Object.entries(CATS[F1.cat].subs),F1.sub)}
+$('#e-seasons').innerHTML=SEASONS.map(s=>`<label><input type="checkbox" id="es-${s}" value="${s}">${cap(s)}</label>`).join('');$('#e-occ').innerHTML=Object.entries(OCC).map(([k,n])=>`<label><input type="checkbox" id="eo-${k}" value="${k}">${n}</label>`).join('');
+const WARM=['Very light','Light','Medium','Warm','Very warm'];
+function setPick(c,s){F1.cat=c;F1.sub=CATS[c].subs[s]?s:Object.keys(CATS[c].subs)[0];drawPicks()}
+const DEFWARM={dresses:1,tops:1,knits:3,bottoms:2,outerwear:3,scarves:3,boots:4,sneakers:2,flats:1,heels:1};
+function openEdit(i,c0,s0){raw=cut=null;ed=i||null;const c=i?.cat||c0||cat||'clothing',s=i?.sub||s0||(c===cat&&sub)||Object.keys(CATS[c].subs)[0];$('#ef').reset();
+  $('#e-title').textContent=i?'Edit '+i.name:'Add a piece';setPick(c,s);
+  const set=(k,v)=>$('#e-'+k).value=v??'';if(i){for(const k of['name','brand','via','price','opened','pao','notes','shade','size','fabric','todo'])set(k,i[k]);if(!i.price)set('price','');if(!i.pao)set('pao','');set('color',okHex(i.color));set('left',i.left??100)}
+  set('warm',i?.warm??DEFWARM[s]??1);$('#e-wish').checked=i?!!i.wish:ui.show==='wish';
+  for(const x of SEASONS)$('#es-'+x).checked=i?(i.seasons||[]).includes(x):!ui.season||ui.season===x;for(const x in OCC)$('#eo-'+x).checked=i?(i.occ||[]).includes(x):x==='everyday';
+  ed=i?{...i}:null;leftSet=!i||i.left!=null;sync();$('#d-edit').showModal()}
+let leftSet=true;
+const formItem=()=>{const v=k=>$('#e-'+k).value,b=BEAUTY.includes(F1.cat);return{...F1,name:v('name').trim(),brand:v('brand').trim(),via:v('via').trim(),price:+v('price')||0,color:v('color'),shade:v('shade').trim(),size:v('size').trim(),fabric:v('fabric').trim(),todo:v('todo').trim(),seasons:SEASONS.filter(s=>$('#es-'+s).checked),occ:Object.keys(OCC).filter(o=>$('#eo-'+o).checked),warm:+v('warm'),notes:v('notes').trim(),wish:$('#e-wish').checked,...(b?{opened:v('opened'),pao:+v('pao')||0,...(leftSet?{left:+v('left')}:{})}:{})}};
+function sync(){const c=F1.cat,b=BEAUTY.includes(c),photo=cut||raw||ed?.photo;$$('#d-edit .beauty').forEach(e=>e.hidden=!b);$('#d-edit .fab').hidden=b;$('#d-edit .warmth').hidden=!['clothing','shoes'].includes(c);
+  $('#e-cut').hidden=!photo;$('#e-bg').closest('label').hidden=$('#e-tol').closest('label').hidden=!raw;$('#e-wl').textContent=WARM[$('#e-warm').value];$('#e-ll').textContent=leftSet?$('#e-left').value+'%':'Not set';
+  const f=formItem();$('#e-prev').innerHTML='';const im=new Image();im.alt='Preview';im.src=cut?cut.url:raw?raw.url:src({...f,id:ed?.id,shape:ed?.shape,photo:ed?.photo});$('#e-prev').append(im)}
+$('#ef').addEventListener('input',e=>{const id=e.target.id;const n=e.target.name;if(id==='e-left')leftSet=true;if(n==='e-cat'){setPick(e.target.value);$('#e-warm').value=DEFWARM[F1.sub]??0;$('#er-cat-'+F1.cat).focus()}if(n==='e-sub'){setPick(F1.cat,e.target.value);$('#e-warm').value=DEFWARM[F1.sub]??0;$('#er-sub-'+F1.sub).focus()}if(id==='e-bg'||id==='e-tol')return recut();if(id!=='e-file')sync()});
+async function readPhoto(file){const bm=await createImageBitmap(file),k=Math.min(1,900/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d',{willReadFrequently:true}).drawImage(bm,0,0,c.width,c.height);return pack(c)}
+const pack=c=>new Promise(r=>c.toBlob(b=>r({canvas:c,blob:b,url:URL.createObjectURL(b)}),'image/webp',.88));
+// Remove a plain background: flood in from the edges while the colour stays close to its neighbour and to the border average, then trim
+function cutout(cv,tol){const w=cv.width,h=cv.height,im=cv.getContext('2d').getImageData(0,0,w,h),p=im.data,seen=new Uint8Array(w*h),st=[];let R=0,G=0,B=0,n=0;
+  const edge=f=>{for(let x=0;x<w;x++){f(x);f((h-1)*w+x)}for(let y=0;y<h;y++){f(y*w);f(y*w+w-1)}};
+  edge(i=>{R+=p[i*4];G+=p[i*4+1];B+=p[i*4+2];n++});R/=n;G/=n;B/=n;
+  const near=i=>Math.hypot(p[i*4]-R,p[i*4+1]-G,p[i*4+2]-B)<tol;edge(i=>{if(!seen[i]&&near(i)){seen[i]=1;st.push(i)}});
+  while(st.length){const i=st.pop(),x=i%w;for(const j of[x>0?i-1:-1,x<w-1?i+1:-1,i-w,i+w])if(j>=0&&j<w*h&&!seen[j]&&near(j)){seen[j]=1;st.push(j)}}
+  let x0=w,y0=h,x1=0,y1=0,left=0;for(let i=0;i<w*h;i++){if(seen[i])p[i*4+3]=0;else{const x=i%w,y=i/w|0;let e=0;if(x&&seen[i-1])e++;if(x<w-1&&seen[i+1])e++;if(y&&seen[i-w])e++;if(y<h-1&&seen[i+w])e++;if(e)p[i*4+3]=e>1?70:150;if(e<3){left++;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}}}
+  if(left<w*h*.02)return null;const a=document.createElement('canvas');a.width=w;a.height=h;a.getContext('2d').putImageData(im,0,0);const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(a,-x0,-y0);return o}
+function mainColor(cv){const s=document.createElement('canvas');s.width=s.height=24;const g=s.getContext('2d');g.drawImage(cv,0,0,24,24);const p=g.getImageData(0,0,24,24).data;let r=[0,0,0],n=0;for(let i=0;i<p.length;i+=4)if(p[i+3]>200){r[0]+=p[i];r[1]+=p[i+1];r[2]+=p[i+2];n++}return n?'#'+r.map(v=>Math.round(v/n).toString(16).padStart(2,'0')).join(''):'#888888'}
+async function recut(){if(!raw)return;const c=$('#e-bg').checked?cutout(raw.canvas,+$('#e-tol').value):null;cut=c?await pack(c):null;$('#e-color').value=mainColor((cut||raw).canvas);$('#e-msg').textContent=$('#e-bg').checked&&!c?'That strength removes the whole photo, so the original is shown. Lower it a little.':'Adjust the strength until only the item is left.';sync()}
+$('#e-file').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;
+  try{if(fs.length===1){raw=await readPhoto(fs[0]);return recut()}
+    const f=formItem(),btn=$('#e-save');btn.disabled=true;let n=0;for(const file of fs){$('#e-msg').textContent=`Adding ${++n} of ${fs.length}`;const r=await readPhoto(file),c=cutout(r.canvas,42),k=c?await pack(c):r;await put('items',{...f,id:uid(),name:file.name.replace(/\.\w+$/,'').replace(/[_-]+/g,' ').slice(0,60),photo:await store(k),ar:+(k.canvas.width/k.canvas.height).toFixed(3),color:mainColor(k.canvas),wears:0,todo:'Check name and details',log:[],added:Date.now()})}
+    btn.disabled=false;$('#d-edit').close();toast(`${fs.length} pieces added. They wait under To finish until you name them.`,'Show them',()=>{ui.show='todo';keep('ui',ui);location.hash='closet';render()},9000)}
+  catch(x){$('#e-save').disabled=false;if(fs.length===1)raw=cut=null;$('#e-msg').textContent=x?.userMsg||"That photo couldn't be read. Try a JPG, PNG or WebP."}};
+async function store(k){if(shelf)try{return await savePhoto(uid(),k.blob)}catch{throw{userMsg:"This browser couldn't keep the photo. Free some space and try again."}}
+  // no IndexedDB (some private windows): keep a small copy with the piece instead
+  const s=Math.min(1,320/Math.max(k.canvas.width,k.canvas.height)),c=document.createElement('canvas');c.width=k.canvas.width*s;c.height=k.canvas.height*s;c.getContext('2d').drawImage(k.canvas,0,0,c.width,c.height);return c.toDataURL('image/webp',.8)}
+$('#e-nophoto').onclick=()=>{raw=cut=null;if(ed)ed.photo='';sync()};
+$('#ef').onsubmit=async e=>{e.preventDefault();const b=$('#e-save');b.disabled=true;try{const f=formItem(),k=cut||raw,photo=k?await store(k):ed?.photo||'',it={wears:0,added:Date.now(),...(ed||{}),...f,photo,id:ed?.id||uid()};if(k)it.ar=+(k.canvas.width/k.canvas.height).toFixed(3);if(k&&/photo to add/i.test(it.todo))it.todo=it.todo.replace(/\.?\s*photo to add\.?/i,'').trim();$('#d-edit').close();if(!ed&&location.hash.slice(1)in{mixer:1,suitcase:1,trips:1,stats:1})location.hash='closet';await put('items',it);toast(it.name+' saved')}catch(x){$('#e-msg').textContent=x?.userMsg||"Couldn't save. Try again."}b.disabled=false};
+$('#add').onclick=()=>openEdit();
+
+/* ---------- outfit engine ---------- */
+const SLOTS={outer:['Layer',i=>i.sub==='outerwear'],dress:['Dress',i=>i.sub==='dresses'],top:['Top',i=>['tops','knits'].includes(i.sub)],bottom:['Bottom',i=>i.sub==='bottoms'],shoes:['Shoes',i=>i.cat==='shoes'],bag:['Bag',i=>i.cat==='bags'],scarf:['Scarf',i=>i.sub==='scarves'],extra:['Accessory',i=>i.cat==='accessories'],lips:['Lips',i=>i.sub==='lips'],face:['Eyes and cheeks',i=>['cheeks','eyes'].includes(i.sub)],scent:['Perfume',i=>i.cat==='perfume']};
+const needWarm=t=>t>=26?0:t>=20?1:t>=13?2:t>=6?3:4,seasonOf=t=>t>=23?'summer':t>=15?'spring':t>=8?'fall':'winter';
+function score(i,o,chosen){let s=Math.random()*1.3;const w=needWarm(o.t);
+  if(['clothing','shoes'].includes(i.cat))s-=Math.abs((i.warm||0)-w)*(i.sub==='outerwear'?1.5:1.1);
+  const sn=seasonOf(o.t);s+=(i.seasons||[]).includes(sn)||(sn==='fall'&&(i.seasons||[]).includes('spring'))?1:-1.6;s+=(i.occ||[]).includes(o.occ)?1.8:-3.5;
+  if(!beauty(i))for(const c of chosen)s+=goes(i.color,c.color)*.7;if(o.wet&&['sandals','heels'].includes(i.sub))s-=2.5;if(o.wet&&(i.sub==='boots'))s+=1;
+  if(o.subs?.includes(i.sub))s+=1;s-=(o.used?.get(i.id)||0)*(['clothing'].includes(i.cat)?(i.sub==='outerwear'?.5:2.2):.6);if(i.fav)s+=.4;if(beauty(i)&&expiry(i)<new Date()&&expiry(i))s-=2;return s}
+const hasSlot=k=>own().some(SLOTS[k][1]);
+// what the closet still needs before any full outfit is possible
+const lacking=()=>[...(hasSlot('dress')?[]:[!hasSlot('top')&&['tops','clothing','tops'],!hasSlot('bottom')&&['bottoms','clothing','bottoms']]),!hasSlot('shoes')&&['shoes','shoes','']].filter(Boolean);
+const lackText=()=>lacking().map(x=>x[0]).join(' or ');
+function makeLook(o,lock={}){const pool=own(),L={...lock},pick=k=>{if(L[k])return;const ch=Object.values(L).map(byId).filter(Boolean);const l=pool.filter(SLOTS[k][1]).map(i=>[score(i,o,ch),i]).sort((a,b)=>b[0]-a[0]);if(l[0])L[k]=l[0][1].id};
+  const w=needWarm(o.t);let dress=lock.dress?true:lock.top||lock.bottom?false:Math.random()<(o.occ==='formal'?.9:o.occ==='party'?.6:w<2?.45:.18);if(!lock.top&&!lock.bottom&&!(pool.some(SLOTS.top[1])&&pool.some(SLOTS.bottom[1])))dress=true;if(dress&&!pool.some(SLOTS.dress[1]))dress=false;
+  if(dress)pick('dress');else{pick('top');pick('bottom')}if(w>=2)pick('outer');pick('shoes');pick('bag');if(w>=3)pick('scarf');pick('extra');pick('lips');pick('face');pick('scent');return L}
+const POS={outer:[2,3,41,62],dress:[40,2,38,80],top:[39,2,38,42],bottom:[44,38,32,52],shoes:[69,81,28,16],bag:[73,44,25,26],scarf:[78,3,18,38],extra:[4,80,22,16],lips:[29,79,8,18],face:[37,85,16,12],scent:[53,83,13,15]};
+const POSN={dress:[24,2,46,80],top:[20,2,46,46],bottom:[26,42,38,54]}; // wider when there is no coat
+const board=(look,x='')=>Object.keys(POS).filter(k=>look[k]&&byId(look[k])).map(k=>{const i=byId(look[k]),p=(!look.outer&&POSN[k])||POS[k];return`<button data-slot="${k}" ${x} style="left:${p[0]}%;top:${p[1]}%;width:${p[2]}%;height:${p[3]}%" aria-label="${esc(SLOTS[k][0]+': '+i.name)}" title="${esc(i.name)}"><img src="${esc(src(i))}" alt=""></button>`}).join('');
+
+/* ---------- mixer ---------- */
+let mix=null,locks={},partial=false;const mo=()=>({t:+$('#m-t').value,occ:ui.mocc||'everyday'});
+const lockIds=()=>Object.fromEntries(Object.keys(locks).filter(k=>byId(mix?.[k])).map(k=>[k,mix[k]]));
+function shuffle(){mix=makeLook(mo(),lockIds());mixer()}
+function mixWith(i){const k=Object.keys(SLOTS).find(k=>SLOTS[k][1](i));mix={[k]:i.id};locks={[k]:1};$('#m-t').value=[29,22,16,10,2][i.warm??1];ui.mocc=(i.occ||[])[0]||'everyday';shuffle()}
+function mixer(){if(!loaded){$('#mixboard').innerHTML=opening();$('#slots').innerHTML='';return}if(!own().length){$('#mixboard').innerHTML='<div class="empty"><b>Nothing to mix yet</b>Add a few pieces first.</div>';$('#slots').innerHTML='';return}
+  if(!mix)mix=makeLook(mo());for(const k in mix)if(!byId(mix[k])){delete mix[k];delete locks[k]}$('#m-tl').textContent=deg(+$('#m-t').value);$('#m-occ').innerHTML=Object.entries(OCC).map(([k,n])=>`<button data-mocc="${k}" ${press(k,mo().occ)}>${n}</button>`).join('');
+  const miss=lacking(),stop=miss.length&&!partial;for(const b of['shuffle','save','wear','pack'])$('#m-'+b).disabled=!!stop;
+  $('#mixboard').innerHTML=stop?`<div class="empty"><b>No ${esc(lackText())} yet</b>Your closet can't make a full outfit until you add them.<div class="btns">${miss.map(m=>`<button class="pill" data-addto="${m[1]}/${m[2]}">Add ${m[0]}</button>`).join('')}</div><button class="link" id="m-any">Style what I have anyway</button></div>`:board(mix);
+  $('#mixnote').textContent=miss.length&&partial?`Not a full outfit: you have no ${lackText()} saved yet.`:'';if(stop){$('#slots').innerHTML='';return}
+  $('#slots').innerHTML=Object.keys(SLOTS).filter(k=>own().some(SLOTS[k][1])).map(k=>{const i=byId(mix[k]);return`<div class="slot" data-k="${k}"><button class="ar" data-d="-1" aria-label="Previous ${SLOTS[k][0]}">‹</button>${i?`<img src="${esc(src(i))}" alt="">`:'<span></span>'}<span><small>${SLOTS[k][0]}</small><b>${i?esc(i.name):'None'}</b></span><button class="ar" data-d="1" aria-label="Next ${SLOTS[k][0]}">›</button><button class="lock" aria-pressed="${!!locks[k]}">${locks[k]?'Locked':'Lock'}</button></div>`}).join('')}
+function looksList(){const l=[...saved.looks.values()].sort((a,b)=>b.added-a.added);$('#looks').innerHTML=l.map(k=>`<div class="card" data-look="${esc(k.id)}"><div class="board wall">${board(k.look,'tabindex="-1"')}</div><p><b>${esc(k.name)}</b></p><div class="btns"><button class="link" data-l="open">Open</button><button class="link" data-l="wear">Wore this</button><button class="link" data-l="del">Delete</button></div></div>`).join('')||'<p class="note">Looks you save show up here.</p>'}
+function wearLook(look){const its=Object.values(look).map(byId).filter(Boolean);its.forEach(i=>put('items',wore(i)));toast(`Logged ${its.length} pieces for today`,'Undo',()=>its.forEach(i=>put('items',i)))}
+$('#m-t').oninput=()=>{$('#m-tl').textContent=deg(+$('#m-t').value);clearTimeout(shuffle.t);shuffle.t=setTimeout(shuffle,120)};$('#m-shuffle').onclick=shuffle;$('#m-wear').onclick=()=>wearLook(mix);
+$('#m-pack').onclick=()=>{packMany(Object.values(mix));location.hash='suitcase'};
+$('#m-save').onclick=()=>{put('looks',{id:uid(),name:`${OCC[mo().occ]}, ${F(mo().t)}°F`,look:{...mix},added:Date.now()});toast('Look saved')};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-addto]');if(b){const[c,s]=b.dataset.addto.split('/');openEdit(null,c,s)}});
+$('#v-mixer').addEventListener('click',e=>{if(e.target.id==='m-any'){partial=true;return mixer()}const o=e.target.closest('[data-mocc]');if(o){ui.mocc=o.dataset.mocc;keep('ui',ui);return shuffle()}
+  const s=e.target.closest('.slot');if(s){const k=s.dataset.k;if(e.target.closest('.lock'))locks[k]?delete locks[k]:mix[k]&&(locks[k]=1);const d=e.target.closest('[data-d]');
+    if(d){const l=['',...own().filter(SLOTS[k][1]).map(i=>i.id)],n=(l.indexOf(mix[k]||'')+ +d.dataset.d+l.length)%l.length;l[n]?mix[k]=l[n]:(delete mix[k],delete locks[k]);if(l[n]&&k==='dress'){delete mix.top;delete mix.bottom;delete locks.top;delete locks.bottom}if(l[n]&&['top','bottom'].includes(k)){delete mix.dress;delete locks.dress}}
+    const f=document.activeElement?.dataset.d;mixer();if(f)$(`.slot[data-k=${k}] [data-d="${f}"]`)?.focus();return}
+  const b=e.target.closest('#mixboard [data-slot]');if(b)return openItem(mix[b.dataset.slot]);
+  const c=e.target.closest('[data-look]'),a=e.target.closest('[data-l]')?.dataset.l;if(c&&a){const k=saved.looks.get(c.dataset.look);if(a==='open'){mix={...k.look};locks={};mixer();scrollTo({top:0,behavior:'smooth'})}if(a==='wear')wearLook(k.look);if(a==='del'){del('looks',k.id);toast('Look deleted','Undo',()=>put('looks',k))}}});
+
+/* ---------- suitcase ---------- */
+let bagId=load('bag',''),bagSel=-1,bagDrag=null,bagT=0,bagCat='clothing',bagLive=null;
+const PK={shoes:.105,bags:.085,accessories:.066,makeup:.05,perfume:.05,skincare:.05};
+const bags=()=>[...saved.bags.values()].sort((a,b)=>a.added-b.added);
+function bag(){if(bagLive&&(bagLive.id===bagId||!saved.bags.has(bagId)))return bagLive;const b=saved.bags.get(bagId)||bags()[0];bagLive=b?structuredClone(b):{id:uid(),name:'My suitcase',items:[],added:Date.now()};bagId=bagLive.id;return bagLive}
+function flushBag(){if(!bagT)return;clearTimeout(bagT);bagT=0;put('bags',structuredClone(bag()))}
+addEventListener('pagehide',flushBag);document.addEventListener('visibilitychange',()=>document.hidden&&flushBag());
+const toBag=id=>{if(bagId!==id){flushBag();bagLive=null;bagId=id;bagSel=-1}return bag()};
+function newBag(name){flushBag();bagLive={id:uid(),name:name||'Suitcase '+(bags().length+1),items:[],added:Date.now()};bagId=bagLive.id;bagSel=-1;keep('bag',bagId)}
+function saveBag(){keep('bag',bagId);const b=bag();saved.bags.set(b.id,structuredClone(b));keepAll('bags');clearTimeout(bagT);bagT=setTimeout(()=>{bagT=0;put('bags',structuredClone(b))},700)}
+const pw=i=>{const a=dims(i);return a.w*(isHang(i)?.152:PK[i.cat]||.06)}; // width in percent of the open suitcase
+const spot=n=>{const c=n%6,h=Math.floor(n/6);return[[24,34],[72,34],[24,68],[72,68],[36,50],[60,50]][c].map((v,k)=>v+(k?1:-1)*(h%3)*3)};
+function packMany(ids){const b=bag();let n=0;mark();for(const id of ids){if(!byId(id)||b.items.some(x=>x.id===id))continue;const i=byId(id),small=!isHang(i);const p=small?[14+(b.items.length*9.5)%74,84-(b.items.length%2)*7]:spot(b.items.filter(x=>isHang(byId(x.id)||{})).length);b.items.push({id,x:p[0],y:p[1],r:isHang(i)?[-4,3,-2,5][b.items.length%4]:0});n++}if(!n)past.pop();saveBag();if(page==='suitcase')suitcase();return n}
+const bagPiece=(x,n)=>{const i=byId(x.id);if(!i)return'';const a=dims(i),cut=isHang(i)&&!a.bare&&!i.photo?34/a.h*100:0,W=pw(i)*size(x);return`<button class="bp ${n===bagSel?'sel':''}" data-n="${n}" style="left:${+x.x}%;top:${+x.y}%;width:${W.toFixed(2)}%;--pw:${W.toFixed(2)};rotate:${+x.r}deg;z-index:${n+1}" aria-label="${esc(i.name)}, in the suitcase"><img src="${esc(src(i))}" alt="" draggable="false" style="clip-path:inset(${cut.toFixed(1)}% -20% -20% -20%)"></button>`};
+const size=x=>Math.max(.5,Math.min(2,+x.s||1));
+// every change to a bag can be undone, one step at a time
+const past=[];const mark=()=>{const b=bag();past.push([b.id,structuredClone(b.items)]);if(past.length>40)past.shift()};
+function undoBag(){const p=past.pop();if(!p)return;toBag(p[0]).items=p[1];bagSel=-1;saveBag();suitcase()}
+const missing=its=>{const h=k=>its.some(SLOTS[k][1]),m=[];if(!h('dress')){if(!h('top'))m.push('tops');if(!h('bottom'))m.push('bottoms')}if(!h('shoes'))m.push('shoes');if(!h('outer'))m.push('a layer');if(!its.some(i=>i.cat==='skincare'))m.push('skincare');return m};
+function drawBag(){const b=bag();$('#case').innerHTML=b.items.map(bagPiece).join('')+(b.items.some(x=>byId(x.id))?'':'<p class="hint">Drag or tap pieces to pack them</p>');const t=b.items[bagSel]&&byId(b.items[bagSel].id);
+  $('#bagtool').innerHTML=t?`<b>${esc(t.name)}</b><button data-b="rl">Turn left</button><button data-b="rr">Turn right</button><button data-b="down">Smaller</button><button data-b="up">Bigger</button><button data-b="front">To front</button><button data-b="out">Take out</button>`:'<span>Drag to arrange. Tap a packed piece to turn or resize it, or drag it out to remove it.</span>';if(past.some(p=>p[0]===b.id))$('#bagtool').insertAdjacentHTML('beforeend','<button data-b="undo">Undo</button>');
+  const its=b.items.map(x=>byId(x.id)).filter(Boolean),c=f=>its.filter(f).length,looks=c(SLOTS.top[1])*c(SLOTS.bottom[1])+c(SLOTS.dress[1]);$('#bagcount').textContent=its.length;const miss=missing(its);$('#bagsum').textContent=its.length?`${its.length} ${its.length===1?'piece':'pieces'}, ${looks} ${looks===1?'outfit':'outfits'} from these tops, bottoms and dresses. ${miss.length?'Still missing: '+miss.join(', ')+'.':'Nothing missing.'}`:''}
+function suitcase(){if(!loaded||bagDrag)return;const b=bag(),nm=$('#bagname');if(document.activeElement!==nm)nm.value=b.name;
+  $('#baglist').innerHTML=bags().filter(x=>x.id!==b.id).map(x=>`<button data-bag="${esc(x.id)}">${esc(x.name)}</button>`).join('')+'<button data-bag="new">New suitcase</button>'+(saved.bags.has(b.id)?'<button data-bag="del">Delete this one</button>':'');
+  const have=Object.keys(CATS).filter(k=>own().some(i=>i.cat===k));if(!have.includes(bagCat))bagCat=have[0]||'clothing';
+  $('#traycats').innerHTML=have.map(k=>`<button data-tray="${k}" ${press(k,bagCat)}>${CATS[k].n}</button>`).join('');
+  const inn=new Set(b.items.map(x=>x.id)),x=$('#tray').scrollLeft,y=$('#tray').scrollTop;$('#tray').innerHTML=own().filter(i=>i.cat===bagCat).sort((a,c)=>(a.added||0)-(c.added||0)).map(i=>`<button class="tp wall ${isHang(i)?'':'shelfy'} ${inn.has(i.id)?'in':''}" data-id="${esc(i.id)}" aria-label="${esc((inn.has(i.id)?'Packed: ':'Pack ')+i.name)}"><img src="${esc(src(i))}" alt="" draggable="false"><span>${inn.has(i.id)?'Packed':esc(i.name)}</span></button>`).join('')||`<p class="note">Nothing here yet. <button class="link" data-addto="clothing/">Add a piece</button></p>`;$('#tray').scrollLeft=x;$('#tray').scrollTop=y;drawBag()}
+const cs=$('#v-suitcase'),caseAt=e=>{const r=$('#case').getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*100,y:(e.clientY-r.top)/r.height*100,inn:e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom}};
+cs.addEventListener('pointerdown',e=>{if(e.button)return;const p=e.target.closest('.bp'),t=e.target.closest('.tp');if(p){const n=+p.dataset.n,x=bag().items[n],a=caseAt(e);bagSel=n;bagDrag={n,el:p,dx:x.x-a.x,dy:x.y-a.y,sx:e.clientX,sy:e.clientY,m:false,pid:e.pointerId};try{cs.setPointerCapture(e.pointerId)}catch{}e.preventDefault()}
+  else if(t&&!t.classList.contains('in'))bagDrag={id:t.dataset.id,sx:e.clientX,sy:e.clientY,m:false,pid:e.pointerId,touch:e.pointerType!=='mouse'};else if(e.target.closest('#case')&&bagSel>=0){bagSel=-1;drawBag()}});
+addEventListener('pointermove',e=>{const d=bagDrag;if(!d||e.pointerId!==d.pid)return;const mx=e.clientX-d.sx,my=e.clientY-d.sy;if(!d.m){if(Math.hypot(mx,my)<7)return;d.m=true;
+    if(d.id){const i=byId(d.id),g=document.createElement('img');g.src=src(i);g.className='ghost';g.style.width=pw(i)/100*$('#case').offsetWidth+'px';document.body.append(g);d.g=g}else d.el.classList.add('drag')}
+  const a=caseAt(e);$('#case').classList.toggle('over',a.inn);if(d.g){d.g.style.left=e.clientX+'px';d.g.style.top=e.clientY+'px'}else{d.el.style.left=a.x+d.dx+'%';d.el.style.top=a.y+d.dy+'%';d.el.style.opacity=a.inn?1:.45}});
+function endDrag(e,cancel){const d=bagDrag;if(!d||e.pointerId!==d.pid)return;bagDrag=null;d.g?.remove();$('#case').classList.remove('over');const a=caseAt(e),b=bag();
+  if(d.m)bagClick=Date.now();
+  if(!d.m){if(d.n!=null)suitcase();return}
+  if(cancel)return suitcase();
+  if(d.id){if(a.inn){mark();b.items.push({id:d.id,x:a.x,y:a.y,r:0});bagSel=b.items.length-1;saveBag()}}
+  else if(a.inn){mark();const x=b.items[d.n];x.x=Math.max(2,Math.min(98,a.x+d.dx));x.y=Math.max(2,Math.min(98,a.y+d.dy));saveBag()}else takeOut(d.n);suitcase()}
+let bagClick=0;addEventListener('pointerup',e=>endDrag(e));addEventListener('pointercancel',e=>endDrag(e,true));
+function takeOut(n){mark();const b=bag(),[x]=b.items.splice(n,1);bagSel=-1;saveBag();const i=byId(x?.id);if(i)toast(i.name+' taken out','Undo',()=>{toBag(b.id).items.splice(n,0,x);saveBag();suitcase()})}
+function turn(k){if(k==='undo')return undoBag();const b=bag(),x=b.items[bagSel];if(!x)return;if(k!=='out')mark();if(k==='up')x.s=Math.min(2,size(x)*1.15);if(k==='down')x.s=Math.max(.5,size(x)/1.15);if(k==='rl')x.r-=15;if(k==='rr')x.r+=15;if(k==='front'){b.items.push(...b.items.splice(bagSel,1));bagSel=b.items.length-1}if(k==='out')takeOut(bagSel);else saveBag();suitcase()}
+cs.addEventListener('click',e=>{const q=s=>e.target.closest(s);let t;if((t=q('[data-b]')))return turn(t.dataset.b);if((t=q('[data-tray]'))){bagCat=t.dataset.tray;suitcase();$('#tray').scrollTo(0,0);return}
+  if((t=q('.tp'))){if(Date.now()-bagClick<350)return;const id=t.dataset.id,n=bag().items.findIndex(x=>x.id===id);if(n<0)packMany([id]);else takeOut(n);return suitcase()}
+  if((t=q('.bp'))&&!e.detail){bagSel=+t.dataset.n;drawBag();$(`.bp[data-n="${bagSel}"]`)?.focus();return}
+  if((t=q('[data-bag]'))){const k=t.dataset.bag;if(k==='new')newBag();else if(k==='del'){const b=structuredClone(bag());clearTimeout(bagT);bagT=0;bagLive=null;bagId='';saved.bags.delete(b.id);del('bags',b.id);toast(b.name+' deleted','Undo',()=>{bagLive=b;bagId=b.id;put('bags',b)})}else{flushBag();bagLive=null;bagId=k;keep('bag',k)}bagSel=-1;suitcase()}});
+cs.addEventListener('keydown',e=>{if(!e.target.closest('.bp'))return;const n=+e.target.dataset.n,x=bag().items[n],m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1.5],ArrowDown:[0,1.5]}[e.key];if(!m&&!['Delete','Backspace','r','R','+','=','-'].includes(e.key))return;e.preventDefault();bagSel=n;if(['+','=','-'].includes(e.key)){turn(e.key==='-'?'down':'up');$(`.bp[data-n="${n}"]`)?.focus();return}if(!['Delete','Backspace'].includes(e.key))mark();if(m){x.x+=m[0];x.y+=m[1];saveBag()}else if(e.key.toLowerCase()==='r'){x.r+=15;saveBag()}else takeOut(n);suitcase();$(`.bp[data-n="${n}"]`)?.focus()});
+$('#bagname').oninput=e=>{bag().name=e.target.value.slice(0,60);saveBag()};
+$('#b-look').onclick=()=>{const n=packMany(Object.values(makeLook({t:+$('#m-t').value,occ:ui.mocc||'everyday'})));toast(n?`Added ${n} ${n===1?'piece':'pieces'}.${lacking().length?` You have no ${lackText()} saved yet, so it is not a full outfit.`:''}`:'Those pieces are already packed. Try again for others.')};
+$('#b-clear').onclick=()=>{const b=bag(),old=b.items;if(!old.length)return;mark();b.items=[];bagSel=-1;saveBag();suitcase();toast('Suitcase emptied','Undo',()=>{toBag(b.id).items=old;saveBag();suitcase()})};
+
+/* ---------- trips ---------- */
+let trip=null,busy=false;
+$('#cities').innerHTML=Object.keys(CLIMATE).map(c=>`<option value="${c}">`).join('');let tocc='everyday';const drawOcc=()=>$('#t-occ').innerHTML=Object.entries(OCC).map(([k,n])=>`<button type="button" data-tocc="${k}" ${press(k,tocc)}>${n}</button>`).join('');drawOcc();$('#t-occ').onclick=e=>{const b=e.target.closest('[data-tocc]');if(b){tocc=b.dataset.tocc;drawOcc()}};
+function typical(city,from,n){const c=CLIMATE[city];return Array.from({length:n},(_,j)=>{const m=day(from,j).getMonth(),v=[0,-1,1,0,2,-1,1][j%7];return{hi:c.hi[m]+v,lo:c.lo[m]+v,wet:c.wet>.45&&j%2===1}})}
+function dress(t){const used=new Map();t.days=t.days.map((d,j)=>{const lk=makeLook({t:(d.hi*2+d.lo)/3,occ:t.occ==='everyday'&&j===t.days.length-1&&t.days.length>2?'party':t.occ,wet:d.wet,subs:t.subs,used});Object.values(lk).forEach(i=>used.set(i,(used.get(i)||0)+1));return{...d,look:lk}});return t}
+const cityKey=p=>Object.keys(CLIMATE).find(c=>c.toLowerCase()===p.trim().toLowerCase().split(',')[0].trim());
+const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(9000)});if(!r.ok)throw Error(r.status);return r.json()};
+const daily=(d,rain)=>d.time.map((_,j)=>({hi:d.temperature_2m_max[j],lo:d.temperature_2m_min[j],wet:rain(j)})).filter(x=>x.hi!=null&&x.lo!=null);
+const FIELDS='&daily=temperature_2m_max,temperature_2m_min,precipitation_sum';
+const advice=days=>{const hi=Math.max(...days.map(d=>d.hi)),lo=Math.min(...days.map(d=>d.lo)),wet=days.filter(d=>d.wet).length;return[hi>=26?'Hot days, so light fabrics and something to cover your shoulders.':hi>=18?'Mild days, so single layers with a jacket nearby.':hi>=9?'Cool days, so knits under a jacket.':'Cold days, so warm knits under your heaviest layer.',lo<hi-10?'Evenings are much cooler than afternoons.':'',wet?`Rain on ${wet} of ${days.length} days, so closed shoes.`:'Mostly dry, so any shoes work.'].filter(Boolean)};
+// Forecast from Open-Meteo when the dates are close enough. Otherwise typical temperatures, and the page says which.
+async function weather(place,from,n){const key=cityKey(place),to=iso(day(from,n-1)),ahead=Math.round((day(to)-day(iso()))/864e5),soonEnough=day(from)>=day(iso())&&ahead<=15;
+  const builtIn=why=>({place:key,basis:'typical',days:typical(key,from,n),why:why+' These are typical temperatures for the month.'}),far=day(from)<day(iso())?'Those dates have passed, so there is no forecast.':'Those dates are too far ahead for a forecast.';
+  if(!soonEnough&&key)return builtIn(far);
+  let g;try{g=(await get(`https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name=${encodeURIComponent(place.split(',')[0].trim())}`)).results?.[0];if(!g&&!key)return{none:`No place called ${place} was found. Check the spelling.`};
+    if(!g)return builtIn('That place could not be looked up.')}catch{if(key)return builtIn('The forecast could not be reached.');return{none:`The forecast could not be reached. Typical weather is built in for ${Object.keys(CLIMATE).join(', ')}.`}}
+  const at=`latitude=${g.latitude}&longitude=${g.longitude}&timezone=auto`,name=[g.name,g.country].filter(Boolean).join(', ');
+  if(soonEnough)try{const f=await get(`https://api.open-meteo.com/v1/forecast?${at}${FIELDS},precipitation_probability_max&start_date=${from}&end_date=${to}`),days=daily(f.daily,j=>(f.daily.precipitation_probability_max[j]??0)>=50||(f.daily.precipitation_sum[j]??0)>=1.5);if(days.length===n)return{place:name,basis:'forecast',days,why:'Forecast from Open-Meteo.'}}catch{}
+  if(key)return builtIn('The forecast could not be reached.');
+  // a place without built-in numbers: average the same dates over the last three years
+  const why=soonEnough?'The forecast could not be reached.':far;
+  try{const yr=y=>{const a=day(from);a.setFullYear(new Date().getFullYear()-y);return[iso(a),iso(new Date(a.getFullYear(),a.getMonth(),a.getDate()+n-1))]},rs=await Promise.all([1,2,3].map(y=>{const[a,b]=yr(y);return get(`https://archive-api.open-meteo.com/v1/archive?${at}${FIELDS}&start_date=${a}&end_date=${b}`)})),av=(k,j)=>rs.reduce((t,r)=>t+(r.daily[k][j]??0),0)/3;
+    return{place:name,basis:'typical',days:Array.from({length:n},(_,j)=>({hi:av('temperature_2m_max',j),lo:av('temperature_2m_min',j),wet:rs.filter(r=>(r.daily.precipitation_sum[j]??0)>=1.5).length>1})),why:why+' These are typical temperatures, averaged from the same dates in the last three years.'}}
+  catch{return{none:`${why} Typical weather is built in for ${Object.keys(CLIMATE).join(', ')}.`}}}
+const MAXDAYS=14;
+$('#t-from').onchange=()=>{const f=$('#t-from').value,t=$('#t-to');if(!f)return;t.min=f;t.max=iso(day(f,MAXDAYS-1));if(!t.value||t.value<f||t.value>t.max)t.value=iso(day(f,3))};
+$('#tripform').onsubmit=async e=>{e.preventDefault();if(busy)return;const place=$('#t-place').value.trim(),from=$('#t-from').value,to=$('#t-to').value,occ=tocc;if(!place||!from||!to)return;
+  const n=Math.max(1,Math.min(MAXDAYS,Math.round((day(to)-day(from))/864e5)+1));
+  busy=true;$('#t-go').disabled=true;$('#trip').innerHTML=`<p class="busy">Checking the weather in ${esc(place)}</p>`;
+  const w=await weather(place,from,n).catch(()=>({none:'Something went wrong with that lookup. Try again.'})),c=CLIMATE[cityKey(place)];busy=false;$('#t-go').disabled=false;
+  if(w.none){trip=null;$('#trip').innerHTML=`<p class="gap pad lackp">${esc(w.none)}</p>`;return}
+  trip=dress({id:uid(),place:w.place,from,occ,basis:w.basis,why:w.why,subs:c?.subs||[],tips:[...(c?[c.tip]:[]),...advice(w.days)].map(tip=>({tip})),days:w.days,packed:{}});trips()};
+function gaps(t){const has=(f)=>own().some(f),o=[],cold=Math.min(...t.days.map(d=>d.lo)),hot=Math.max(...t.days.map(d=>d.hi)),wet=t.days.some(d=>d.wet);
+  if(cold<8&&!has(i=>i.sub==='outerwear'&&i.warm>=3))o.push('a warm coat');if(cold<6&&!has(i=>i.sub==='boots'))o.push('warm boots');if(wet&&!has(i=>/rain|trench|waterproof/i.test(i.name+' '+(i.notes||''))))o.push('a rain jacket or umbrella');if(hot>24&&!has(i=>i.sub==='sandals'))o.push('sandals');if(hot>22&&!has(i=>i.sub==='sun'))o.push('sunscreen');
+  o.unshift(...lacking().map(x=>x[0]));for(const s of t.subs||[])for(const c in CATS)if(CATS[c].subs[s]&&!has(i=>i.sub===s))o.push(CATS[c].subs[s].toLowerCase());return[...new Set(o)].slice(0,5)}
+function trips(){const t=trip;if(t&&!busy){const ids=[...new Set(t.days.flatMap(d=>Object.values(d.look)))].map(byId).filter(Boolean),g=gaps(t),his=t.days.map(d=>d.hi),los=t.days.map(d=>d.lo),fmt=j=>day(t.from,j).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+    $('#trip').innerHTML=`<div class="place pad"><div><h2>${esc(t.place)}</h2><p class="temp">${t.basis==='forecast'?'Forecast':'Typical'} ${t.basis==='forecast'?'':'weather '}for your dates: ${F(Math.min(...los))} to ${F(Math.max(...his))}°F (${Math.round(Math.min(...los))} to ${Math.round(Math.max(...his))}°C)</p><p class="note">${esc(t.why||'')}</p></div><div><h3>What suits it</h3><ul>${t.tips.map(x=>`<li>${esc(x.tip)}${x.url?` <a href="${esc(x.url)}" target="_blank" rel="noopener">Source</a>`:''}</li>`).join('')}</ul></div></div>
+  ${lacking().length?`<p class="gap pad lackp"><b>These are not full outfits yet.</b> You have no ${esc(lackText())} saved, so each day shows only what you own. ${lacking().map(m=>`<button class="link" data-addto="${m[1]}/${m[2]}">Add ${m[0]}</button>`).join(' ')}</p>`:''}<div class="days grab">${t.days.map((d,j)=>`<div class="day" data-j="${j}"><div class="dayh"><span>${fmt(j)}</span><span>${F(d.hi)}° / ${F(d.lo)}°F</span></div><small>${d.wet?(d.lo<1?'Rain or snow likely':'Rain likely'):'Mostly dry'}</small><div class="board wall">${board(d.look)}</div><button class="link" data-t="re">Try another outfit</button></div>`).join('')}</div><div class="pad">${g.length?`<p class="gap"><b>Missing from your closet for this trip:</b> ${esc(g.join(', '))}. <button class="link" data-t="gap">Add one to your wishlist</button></p>`:''}
+    <div class="btns"><button class="pill solid" data-t="save">${saved.trips.has(t.id)?'Save changes':'Save trip'}</button><button class="pill" data-t="all">Restyle every day</button><button class="pill" data-t="pack">Pack this</button></div>
+  <h2>Packing list</h2><ul class="pack">${ids.sort((a,b)=>Object.keys(CATS).indexOf(a.cat)-Object.keys(CATS).indexOf(b.cat)).map(i=>`<li><label><input type="checkbox" data-pack="${esc(i.id)}" ${t.packed?.[i.id]?'checked':''}><span>${esc(i.name)}</span></label></li>`).join('')}</ul></div>`;slide($('.days'))}
+  const s=[...saved.trips.values()].sort((a,b)=>a.from<b.from?-1:1);$('#savedtrips').innerHTML=s.length?`<h2>Saved trips</h2>${s.map(x=>`<div class="trow" data-trip="${esc(x.id)}"><b>${esc(x.place)}, ${day(x.from).toLocaleDateString('en-US',{month:'short',day:'numeric'})}, ${x.days.length} days</b><button class="link" data-t="open">Open</button><button class="link" data-t="deltrip">Delete</button></div>`).join('')}`:''}
+let pickAt=null;
+$('#v-trips').addEventListener('click',e=>{const a=e.target.closest('[data-t]')?.dataset.t,dj=e.target.closest('[data-j]')?.dataset.j,used=()=>{const m=new Map();trip.days.forEach(d=>Object.values(d.look).forEach(i=>m.set(i,(m.get(i)||0)+1)));return m};
+  const b=e.target.closest('.day [data-slot]');if(b&&!justDragged)return pickSlot(+dj,b.dataset.slot);
+  const redo=()=>{const x=$('.days')?.scrollLeft;trips();if(x)$('.days').scrollLeft=x};
+  if(a==='re'){const d=trip.days[dj];d.look=makeLook({t:(d.hi*2+d.lo)/3,occ:trip.occ,wet:d.wet,subs:trip.subs,used:used()});redo()}
+  if(a==='all'){dress(trip);trips()}if(a==='pack'){newBag(trip.place.split(',')[0]);packMany([...new Set(trip.days.flatMap(d=>Object.values(d.look)))]);location.hash='suitcase'}if(a==='save'){put('trips',structuredClone(trip));toast('Trip saved')}
+  if(a==='gap'){openEdit();$('#e-wish').checked=true}
+  const r=e.target.closest('[data-trip]');if(r){const k=saved.trips.get(r.dataset.trip);if(a==='open'){trip=structuredClone(k);trips();$('#trip').scrollIntoView({behavior:'smooth'})}if(a==='deltrip'){del('trips',k.id);toast('Trip deleted','Undo',()=>put('trips',k))}}});
+$('#v-trips').addEventListener('change',e=>{const id=e.target.dataset.pack;if(!id)return;trip.packed={...trip.packed,[id]:e.target.checked};if(saved.trips.has(trip.id))put('trips',structuredClone(trip))});
+function pickSlot(j,k){const d=$('#d-pick');d.innerHTML=`<div class="ehead"><h2>Swap ${SLOTS[k][0].toLowerCase()}</h2><button class="x" data-close aria-label="Close">×</button></div><div class="idx">${own().filter(SLOTS[k][1]).map(i=>`<button class="it ${isHang(i)?'':'shelfy'}" data-p="${esc(i.id)}"><span class="pic wall"><img src="${esc(src(i))}" alt=""></span><b>${esc(i.name)}</b></button>`).join('')}</div>`;d.onclick=e=>{const p=e.target.closest('[data-p]');if(p){trip.days[j].look[k]=p.dataset.p;d.close();const x=$('.days').scrollLeft;trips();$('.days').scrollLeft=x}};d.showModal()}
+
+/* ---------- stats ---------- */
+function stats(){if(!loaded){$('#stats').innerHTML=opening();return}const l=own(),bare=l.filter(i=>!i.price).length,clo=l.filter(i=>!beauty(i)),val=l.reduce((a,i)=>a+(+i.price||0),0),w=clo.filter(i=>i.price&&i.wears).map(i=>[i,i.price/i.wears]).sort((a,b)=>a[1]-b[1]);if(!l.length){$('#stats').innerHTML='<div class="empty"><b>Nothing to count yet</b></div>';return}
+  const bar=(i,v,max,t)=>`<button class="barr" data-id="${esc(i.id)}"><img src="${esc(src(i))}" alt=""><span>${esc(i.name)}<i style="width:${Math.max(3,v/max*100)}%"></i></span><b>${t}</b></button>`;
+  const idle=[...clo].sort((a,b)=>(a.wears||0)-(b.wears||0)).slice(0,5),use=l.filter(soon).sort((a,b)=>(expiry(a)||9e15)-(expiry(b)||9e15)),best=w.slice(0,5),mxB=best.at(-1)?.[1]||1,most=[...clo].sort((a,b)=>(b.wears||0)-(a.wears||0)).slice(0,5),sea=SEASONS.map(s=>[s,clo.filter(i=>(i.seasons||[]).includes(s)).length]),sm=Math.max(...sea.map(x=>x[1]),1);
+  const now=new Date(),months=Array.from({length:12},(_,k)=>new Date(now.getFullYear(),now.getMonth()-11+k,1)).map(m=>{const k=iso(m).slice(0,7);return[m,l.reduce((a,i)=>a+(i.log||[]).filter(x=>x.startsWith(k)).length,0)]}),mm=Math.max(...months.map(m=>m[1]),1);
+  $('#stats').innerHTML=`<div class="figs"><div><b>${l.length}</b>pieces owned</div><div><b>${money(Math.round(val))}</b>total value${bare?`, ${bare} ${bare===1?'piece has':'pieces have'} no price yet`:''}</div><div><b>${clo.filter(i=>(i.wears||0)>8).length}</b>of ${clo.length} wearables worn more than 8 times</div><div><b>${use.length}</b>beauty items to use up soon</div></div>
+  <h2>Wear history</h2>${months.some(m=>m[1])?`<div class="months" role="list">${months.map(([m,n])=>`<div role="listitem" aria-label="${m.toLocaleDateString('en-US',{month:'long',year:'numeric'})}: ${n}"><b>${n||''}</b><i style="height:${n/mm*100}%"></i><span>${m.toLocaleDateString('en-US',{month:'short'})}</span></div>`).join('')}</div>`:'<p>Each day you log shows up here, month by month.</p>'}
+  <h2>Your colors</h2><div class="spectrum">${[...l].sort(colorSort).map(i=>`<button data-id="${esc(i.id)}" style="background:${okHex(i.color)}" aria-label="${esc(i.name)}" title="${esc(i.name)}"></button>`).join('')}</div>
+  <div class="cols"><div><h2>Most worn</h2>${most.filter(i=>i.wears).map(i=>bar(i,i.wears||0,most[0].wears||1,i.wears||0)).join('')||'<p>Tap “Wore it today” on a piece to start counting.</p>'}</div><div><h2>Least worn</h2>${idle.map(i=>bar(i,i.wears||0,most[0]?.wears||1,i.wears||0)).join('')}</div>
+  <div><h2>Best cost per wear</h2>${best.map(([i,v])=>bar(i,v,mxB,money(v))).join('')||'<p>Add prices and log wears to see this.</p>'}</div>
+  <div><h2>Use up soon</h2>${use.map(i=>{const x=expiry(i);return bar(i,i.left??100,100,x&&x<new Date()?'Past date':(i.left??100)+'% left')}).join('')||'<p>Nothing is close to its date.</p>'}</div>
+  <div><h2>Season coverage</h2>${sea.map(([s,n])=>`<button class="barr" data-sea="${s}" style="grid-template-columns:minmax(0,1fr) auto"><span>${cap(s)}<i style="width:${n/sm*100}%"></i></span><b>${n}</b></button>`).join('')}</div></div>`}
+$('#stats').onclick=e=>{const b=e.target.closest('[data-id]');if(b)openItem(b.dataset.id);const s=e.target.closest('[data-sea]');if(s){ui.season=s.dataset.sea;keep('ui',ui);location.hash='closet'}};
+
+/* ---------- pages ---------- */
+let page='closet',back=false;
+function route(){const h=location.hash.slice(1)||'closet',[a,b]=h.split('-');page=['mixer','suitcase','trips','stats'].includes(h)?h:'closet';if(page==='closet'){cat=CATS[a]?a:'';sub=cat&&CATS[a].subs[b]?b:''}render();if(!(page==='closet'&&sub))scrollTo(0,0);else jump(sub,false)}
+function render(){document.documentElement.dataset.t=THEMES[ui.theme]?ui.theme:'noir';if(!L[ui.layout])ui.layout='rail';
+  for(const p of['closet','mixer','suitcase','trips','stats'])$('#v-'+p).hidden=p!==page;$$('#nav a').forEach(a=>a.hash==='#'+page?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  $('#themes').innerHTML=Object.entries(THEMES).map(([k,n])=>`<button data-theme-id="${k}" ${press(k,ui.theme)}>${n}</button>`).join('');$('#foot').hidden=page!=='closet';
+  tabs();if(page==='closet')closet();tabs();closetTools();if(page==='suitcase')suitcase();if(page==='mixer'){mixer();looksList()}if(page==='trips'){if(!busy)trips()}if(page==='stats')stats()}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){const h=g.dataset.go.replace(/\/$/,'').replace('/','-')||'closet';if(h==='closet'&&(cat||sub))back=true;if(location.hash.slice(1)===h||(!location.hash&&h==='closet'))scrollTo({top:0,behavior:calm.matches?'auto':'smooth'});location.hash=h};const jb=e.target.closest('[data-jump]');if(jb)jump(jb.dataset.jump);const s=e.target.closest('[data-season]');if(s)setUI({season:s.dataset.season});
+  const l=e.target.closest('[data-layout]');if(l){const y=scrollY;setUI({layout:l.dataset.layout});scrollTo(0,y)}const t=e.target.closest('[data-theme-id]');if(t){setUI({theme:t.dataset.themeId})}});
+$('#t-from').value=iso(day(iso(),7));$('#t-from').onchange();
+addEventListener('hashchange',route);
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(ui.layout==='flatlay')sceneKey='';render();stack()},200)});
+route();connect();
+}

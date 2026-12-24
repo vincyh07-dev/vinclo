@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" data-t="noir"><head><meta charset="utf-8"><title>Penderie wardrobe</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0a09'/%3E%3Cpath d='M16 12a3 3 0 1 0-3-3M16 12v2L5 22h22L16 14' fill='none' stroke='%23f3efe7' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css"></head><body>
+<header>
+ <nav id="nav" aria-label="Pages"><a href="#closet">Closet</a><a href="#mixer">Mixer</a><a href="#suitcase">Suitcase</a><a href="#trips">Trips</a><a href="#stats">Stats</a></nav>
+ <a id="logo" href="#closet">Penderie</a>
+ <div class="hr"><button id="find">Search</button><button id="add">Add piece</button></div>
+</header>
+<div id="tabs" class="pad">
+ <div class="words scroll" id="cats" aria-label="Sections"></div>
+ <div class="words" id="tools"><span id="views" class="words" aria-label="View"></span><button id="openf">Filter</button><button id="pickb">Select</button></div>
+ <div id="row3"><div class="words" id="jump" aria-label="Types in this section"></div><div class="words" id="seasons" aria-label="Season"></div></div>
+</div>
+<main>
+<section id="v-closet">
+ <h1 id="title" class="sr" aria-live="polite">Closet</h1>
+ <div id="scene"></div>
+ <div id="panels"></div>
+ <div id="next" class="pad"></div>
+ <p id="gone" class="pad" hidden><button class="link" id="goneb"></button></p>
+</section>
+<section id="v-mixer" class="pad pg" hidden>
+ <div class="mix"><div id="mixboard" class="board big wall"></div>
+ <div class="side"><h1>Mixer</h1>
+  <label class="range">Temperature <b id="m-tl"></b><input id="m-t" type="range" min="-5" max="38" value="14"></label>
+  <div class="words" id="m-occ" aria-label="Occasion"></div>
+  <div id="slots"></div>
+  <div class="btns"><button class="pill solid" id="m-shuffle">Shuffle</button><button class="pill" id="m-save">Save look</button><button class="pill" id="m-wear">Wore this</button><button class="pill" id="m-pack">Pack this</button></div>
+  <p class="note" id="mixnote"></p>
+ </div></div>
+ <h2>Saved looks</h2><div id="looks" class="cards"></div>
+</section>
+<section id="v-suitcase" class="pad pg" hidden>
+ <div class="ttl"><h1>Suitcase</h1><span id="bagcount" class="cnt"></span></div>
+ <div class="baghead"><input id="bagname" maxlength="60" aria-label="Suitcase name"><div id="baglist" class="words scroll" aria-label="Suitcases"></div></div>
+ <div class="suit"><div class="casewrap wall"><div id="case" role="group" aria-label="Open suitcase"></div><div id="bagtool"></div></div>
+ <div class="traybox"><div id="traycats" class="words scroll" aria-label="Section to pack from"></div><div id="tray"></div></div></div>
+ <div class="btns bagbtn"><button class="pill solid" id="b-look">Add an outfit for me</button><button class="pill" id="b-clear">Empty it</button><span class="note" id="bagsum"></span></div>
+</section>
+<section id="v-trips" class="pg" hidden>
+ <div class="pad"><h1>Where to?</h1>
+ <form id="tripform">
+  <label class="grow">Destination<input id="t-place" required maxlength="80" list="cities" placeholder="City or region" autocomplete="off"></label><datalist id="cities"></datalist>
+  <label>From<input id="t-from" type="date" required></label>
+  <label>To<input id="t-to" type="date" required></label>
+  <div class="f"><span>Mostly</span><div id="t-occ" class="words"></div></div>
+  <button class="pill solid" id="t-go">Plan my outfits</button>
+ </form></div>
+ <div id="trip" aria-live="polite"></div>
+ <div id="savedtrips" class="pad"></div>
+</section>
+<section id="v-stats" class="pad pg" hidden><h1>Stats</h1><div id="stats"></div></section>
+</main>
+<footer class="pad"><span id="foot"></span><div class="words" id="files"><button id="x-out">Export</button><button id="x-in">Import</button><input id="x-file" type="file" accept="application/json,.json" hidden></div><div id="themes" class="words" aria-label="Color theme"></div></footer>
+<dialog id="d-filter" class="sheet" aria-label="Filter"><div class="ehead"><h2>Filter</h2><button class="x" data-close aria-label="Close">×</button></div><input id="f-q" type="search" placeholder="Search name, brand, shade, notes" aria-label="Search"><div id="fbody"></div><div class="btns fb"><button class="pill solid" data-close id="f-show"></button><button class="pill" id="f-clear">Clear all</button></div></dialog>
+<dialog id="d-item" class="full" aria-label="Item"></dialog>
+<dialog id="d-pick" aria-label="Choose a piece"></dialog>
+<dialog id="d-edit" aria-label="Add or edit piece"><form id="ef" method="dialog">
+ <div class="ehead"><h2 id="e-title">Add a piece</h2><button type="button" class="x" data-close aria-label="Close">×</button></div>
+ <div class="egrid"><div class="eleft">
+  <div id="e-prev"></div>
+  <label class="pill filebtn">Add photos<input id="e-file" type="file" accept="image/*" multiple></label>
+  <div id="e-cut" hidden><label class="check"><input id="e-bg" type="checkbox" checked> Cut out the background</label><label class="range">Strength<input id="e-tol" type="range" min="8" max="110" value="42"></label><button type="button" class="link" id="e-nophoto">Remove this photo</button></div>
+  <p class="note" id="e-msg">Your own photo looks most real: lay the piece flat or hang it on a plain wall in daylight. Pick several to add them all at once.</p>
+ </div><div class="eright">
+  <label>Name<input id="e-name" required maxlength="80"></label>
+  <fieldset><legend>Section</legend><div id="e-cats" class="chips"></div></fieldset>
+  <fieldset><legend>Type</legend><div id="e-subs" class="chips"></div></fieldset>
+  <div class="two"><label>Brand<input id="e-brand" maxlength="60"></label><label>Bought from<input id="e-via" maxlength="60"></label></div>
+  <div class="two"><label>Price (USD)<input id="e-price" type="number" min="0" step="0.01"></label></div>
+  <div class="two"><label>Shade or color name<input id="e-shade" maxlength="60"></label><label>Size<input id="e-size" maxlength="30"></label></div>
+  <label class="fab">Fabric or material<input id="e-fabric" maxlength="60"></label>
+  <label>Color<input id="e-color" type="color" value="#1b1b1d"></label>
+  <fieldset><legend>Seasons</legend><div id="e-seasons" class="chips"></div></fieldset>
+  <fieldset><legend>Good for</legend><div id="e-occ" class="chips"></div></fieldset>
+  <label class="range warmth">Warmth <b id="e-wl"></b><input id="e-warm" type="range" min="0" max="4" value="1"></label>
+  <div class="beauty"><div class="two"><label>Opened on<input id="e-opened" type="date"></label><label>Lasts (months)<input id="e-pao" type="number" min="1" max="60"></label></div><label class="range">Left <b id="e-ll"></b><input id="e-left" type="range" min="0" max="100" step="5" value="100"></label></div>
+  <label>Notes<input id="e-notes" maxlength="300"></label>
+  <label>Still to finish<input id="e-todo" maxlength="120" placeholder="Anything you want to look up later"></label>
+  <label class="check"><input id="e-wish" type="checkbox"> On my wishlist, I don't own it yet</label>
+ </div></div>
+ <div class="btns"><button class="pill solid" id="e-save">Save piece</button></div>
+</form></dialog>
+<dialog id="d-gone" aria-labelledby="gone-t"><div class="ehead"><h2 id="gone-t">Removed pieces</h2><button class="x" data-close aria-label="Close">×</button></div><p class="note" id="gonemsg" role="status"></p><div id="gonebody"></div></dialog>
+<div id="pickbar" role="group" aria-label="Selected pieces" hidden><span id="pickn" role="status"></span><button class="pill solid" id="pickrm">Remove</button></div>
+<div id="toast" role="status" hidden></div>
+<script src="dims.js"></script><script src="data.js"></script><script src="art.js"></script><script src="my-items.js"></script><script src="app.js"></script>
+</body></html>
