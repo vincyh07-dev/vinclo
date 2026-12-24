@@ -403,7 +403,7 @@ const hasSlot=k=>own().some(SLOTS[k][1]);
 // what the closet still needs before any full outfit is possible
 const lacking=()=>[...(hasSlot('dress')?[]:[!hasSlot('top')&&['tops','clothing','tops'],!hasSlot('bottom')&&['bottoms','clothing','bottoms']]),!hasSlot('shoes')&&['shoes','shoes','']].filter(Boolean);
 const lackText=()=>lacking().map(x=>x[0]).join(' or ');
-function makeLook(o,lock={}){const pool=own(),L={...lock},pick=k=>{if(L[k])return;const ch=Object.values(L).map(byId).filter(Boolean);let p=pool.filter(SLOTS[k][1]);if(k==='shoes'&&o.wet&&p.some(i=>i.sub!=='sandals'))p=p.filter(i=>i.sub!=='sandals');const l=p.map(i=>[score(i,o,ch),i]).sort((a,b)=>b[0]-a[0]);if(l[0])L[k]=l[0][1].id};
+function makeLook(o,lock={}){const pool=o.pool||own(),L={...lock},pick=k=>{if(L[k])return;const ch=Object.values(L).map(byId).filter(Boolean);let p=pool.filter(SLOTS[k][1]);if(k==='shoes'&&o.wet&&p.some(i=>i.sub!=='sandals'))p=p.filter(i=>i.sub!=='sandals');const l=p.map(i=>[score(i,o,ch),i]).sort((a,b)=>b[0]-a[0]);if(l[0])L[k]=l[0][1].id};
   const w=needWarm(o.t);let dress=lock.dress?true:lock.top||lock.bottom?false:Math.random()<(o.occ==='formal'?.9:o.occ==='party'?.6:w<2?.45:.18);if(!lock.top&&!lock.bottom&&!(pool.some(SLOTS.top[1])&&pool.some(SLOTS.bottom[1])))dress=true;if(dress&&!pool.some(SLOTS.dress[1]))dress=false;
   if(dress)pick('dress');else{pick('top');pick('bottom')}if(w>=2||o.lo<14)pick('outer');pick('shoes');pick('bag');if(w>=3||o.lo<5)pick('scarf');pick('extra');pick('lips');pick('face');pick('scent');return L}
 const POS={outer:[2,3,41,62],dress:[40,2,38,80],top:[39,2,38,42],bottom:[44,38,32,52],shoes:[69,81,28,16],bag:[73,44,25,26],scarf:[78,3,18,38],extra:[4,80,22,16],lips:[29,79,8,18],face:[37,85,16,12],scent:[53,83,13,15]};
@@ -446,16 +446,26 @@ function newBag(name){flushBag();bagLive={id:uid(),name:name||'Suitcase '+(bags(
 function saveBag(){keep('bag',bagId);const b=bag();saved.bags.set(b.id,structuredClone(b));keepAll('bags');clearTimeout(bagT);bagT=setTimeout(()=>{bagT=0;put('bags',structuredClone(b))},700)}
 const pw=i=>{const a=dims(i);return isHang(i)?Math.min(a.w*.152,49*a.w/a.h):a.w*(PK[i.cat]||.06)}; // width in percent of the open suitcase
 const spot=n=>{const c=n%6,h=Math.floor(n/6);return[[24,34],[72,34],[24,68],[72,68],[36,50],[60,50]][c].map((v,k)=>v+(k?1:-1)*(h%3)*3)};
-function packMany(ids){const b=bag();let n=0;mark();for(const id of ids){if(!byId(id)||b.items.some(x=>x.id===id))continue;const i=byId(id),small=!isHang(i);const p=small?[14+(b.items.length*9.5)%74,84-(b.items.length%2)*7]:spot(b.items.filter(x=>isHang(byId(x.id)||{})).length);b.items.push({id,x:p[0],y:p[1],r:isHang(i)?[-4,3,-2,5][b.items.length%4]:0});n++}if(!n)past.pop();saveBag();if(page==='suitcase')suitcase();return n}
+// Lays every packed piece out so none covers another: the largest scale at which all of them fit in the two halves. Works in units where 1% of the width is 1.684 and 1% of the height 1.096.
+const HALF=[[5.8,43.8],[53,91.2]].map(([a,b])=>({x:a*1.684,w:(b-a)*1.684,y:8*1.096,h:84*1.096}));
+function fillHalf(l,b){const n=Math.floor(b.w),top=Array(n).fill(0),out=[];let low=0;for(const p of l){const w=Math.ceil(p.w+2);if(w>n)return null;let bx=-1,by=1e9;for(let x=0;x+w<=n;x++){let y=0;for(let k=x;k<x+w;k++)if(top[k]>y)y=top[k];if(y<by){by=y;bx=x}}
+    const end=by+p.h+2;if(end>b.h+2)return null;for(let k=bx;k<bx+w;k++)top[k]=end;out.push({p,x:bx+w/2,y:by+p.h/2});low=Math.max(low,end-2)}
+  const right=Math.max(0,...out.map(o=>o.x+o.p.w/2)),left=Math.min(n,...out.map(o=>o.x-o.p.w/2));for(const o of out){o.x+=b.x+(b.w-right-left)/2;o.y+=b.y+(b.h-low)/2}return out}
+function spread(b){const l=b.items.map(x=>({x,i:byId(x.id)})).filter(r=>r.i).map(r=>{const a=dims(r.i);return{...r,hang:isHang(r.i),pw:pw(r.i),r:a.h/a.w}});if(!l.length)return;
+  for(let k=1.5;k>.04;k*=.95){for(const p of l){p.s=p.hang?k:Math.min(1.6,k**.55);p.w=p.pw*1.684*p.s;p.h=p.w*p.r}
+    // tallest, widest or largest first: whichever fits at the larger scale
+    for(const by of[p=>p.h,p=>p.w,p=>p.w*p.h]){const s=[...l].sort((a,c)=>c.hang-a.hang||by(c)-by(a)),area=s.map(p=>(p.w+2)*(p.h+2)),all=area.reduce((a,c)=>a+c,0);let sum=0;const cuts=s.map((p,n)=>[n+1,Math.abs((sum+=area[n])-all/2)]).sort((a,c)=>a[1]-c[1]).slice(0,14);
+    for(const[n]of cuts){const f=fillHalf(s.slice(0,n),HALF[0]),g=f&&fillHalf(s.slice(n),HALF[1]);if(!g)continue;for(const o of[...f,...g])Object.assign(o.p.x,{x:+(o.x/1.684).toFixed(2),y:+(o.y/1.096).toFixed(2),r:0,s:+o.p.s.toFixed(3)});return}}}}
+function packMany(ids){const b=bag();let n=0;mark();for(const id of ids){if(!byId(id)||b.items.some(x=>x.id===id))continue;const i=byId(id),small=!isHang(i);const p=small?[14+(b.items.length*9.5)%74,84-(b.items.length%2)*7]:spot(b.items.filter(x=>isHang(byId(x.id)||{})).length);b.items.push({id,x:p[0],y:p[1],r:isHang(i)?[-4,3,-2,5][b.items.length%4]:0});n++}if(!n)past.pop();else if(!b.free)spread(b);saveBag();if(page==='suitcase')suitcase();return n}
 const bagPiece=(x,n)=>{const i=byId(x.id);if(!i)return'';const a=dims(i),cut=isHang(i)&&!a.bare&&!i.photo?34/a.h*100:0,W=pw(i)*size(x);return`<button class="bp ${n===bagSel?'sel':''}" data-n="${n}" style="left:${+x.x}%;top:${+x.y}%;width:${W.toFixed(2)}%;--pw:${W.toFixed(2)};rotate:${+x.r}deg;z-index:${n+1}" aria-label="${esc(i.name)}, in the suitcase"><img src="${esc(src(i))}" alt="" draggable="false" style="clip-path:inset(${cut.toFixed(1)}% -20% -20% -20%)"></button>`};
-const size=x=>Math.max(.5,Math.min(2,+x.s||1));
+const size=x=>Math.max(.12,Math.min(2,+x.s||1));
 // every change to a bag can be undone, one step at a time
-const past=[];const mark=()=>{const b=bag();past.push([b.id,structuredClone(b.items)]);if(past.length>40)past.shift()};
-function undoBag(){const p=past.pop();if(!p)return;toBag(p[0]).items=p[1];bagSel=-1;saveBag();suitcase()}
+const past=[];const mark=()=>{const b=bag();past.push([b.id,structuredClone(b.items),b.free]);if(past.length>40)past.shift()};
+function undoBag(){const p=past.pop();if(!p)return;Object.assign(toBag(p[0]),{items:p[1],free:p[2]});bagSel=-1;saveBag();suitcase()}
 const missing=its=>{const h=k=>its.some(SLOTS[k][1]),m=[];if(!h('dress')){if(!h('top'))m.push('tops');if(!h('bottom'))m.push('bottoms')}if(!h('shoes'))m.push('shoes');if(!h('outer'))m.push('a layer');if(!its.some(i=>i.cat==='skincare'))m.push('skincare');return m};
 function drawBag(){const b=bag();$('#case').innerHTML=b.items.map(bagPiece).join('')+(b.items.some(x=>byId(x.id))?'':'<p class="hint">Drag or tap pieces to pack them</p>');const t=b.items[bagSel]&&byId(b.items[bagSel].id);
   $('#bagtool').innerHTML=t?`<b>${esc(t.name)}</b><button data-b="rl">Turn left</button><button data-b="rr">Turn right</button><button data-b="down">Smaller</button><button data-b="up">Bigger</button><button data-b="front">To front</button><button data-b="out">Take out</button>`:'<span>Drag to arrange. Tap a packed piece to turn or resize it, or drag it out to remove it.</span>';if(past.some(p=>p[0]===b.id))$('#bagtool').insertAdjacentHTML('beforeend','<button data-b="undo">Undo</button>');
-  const its=b.items.map(x=>byId(x.id)).filter(Boolean),c=f=>its.filter(f).length,looks=c(SLOTS.top[1])*c(SLOTS.bottom[1])+c(SLOTS.dress[1]);$('#bagcount').textContent=its.length;const miss=missing(its);$('#bagsum').textContent=its.length?`${its.length} ${its.length===1?'piece':'pieces'}, ${looks} ${looks===1?'outfit':'outfits'} from these tops, bottoms and dresses. ${miss.length?'Still missing: '+miss.join(', ')+'.':'Nothing missing.'}`:''}
+  const its=b.items.map(x=>byId(x.id)).filter(Boolean),c=f=>its.filter(f).length,looks=c(SLOTS.top[1])*c(SLOTS.bottom[1])+c(SLOTS.dress[1]);$('#bagcount').textContent=its.length;const miss=missing(its);$('#bagsum').textContent=its.length?`${its.length} ${its.length===1?'piece':'pieces'}, ${looks} ${looks===1?'outfit':'outfits'} from these tops, bottoms and dresses. ${miss.length?'Still missing: '+miss.join(', ')+'.':'Nothing missing.'}`:'';drawPacked();drawFits()}
 function suitcase(){if(!loaded||bagDrag)return;const b=bag(),nm=$('#bagname');if(document.activeElement!==nm)nm.value=b.name;
   $('#baglist').innerHTML=bags().filter(x=>x.id!==b.id).map(x=>`<button data-bag="${esc(x.id)}">${esc(x.name)}</button>`).join('')+'<button data-bag="new">New suitcase</button>'+(saved.bags.has(b.id)?'<button data-bag="del">Delete this one</button>':'');
   const have=Object.keys(CATS).filter(k=>own().some(i=>i.cat===k));if(!have.includes(bagCat))bagCat=have[0]||'clothing';
@@ -471,19 +481,39 @@ function endDrag(e,cancel){const d=bagDrag;if(!d||e.pointerId!==d.pid)return;bag
   if(d.m)bagClick=Date.now();
   if(!d.m){if(d.n!=null)suitcase();return}
   if(cancel)return suitcase();
-  if(d.id){if(a.inn){mark();b.items.push({id:d.id,x:a.x,y:a.y,r:0});bagSel=b.items.length-1;saveBag()}}
-  else if(a.inn){mark();const x=b.items[d.n];x.x=Math.max(2,Math.min(98,a.x+d.dx));x.y=Math.max(2,Math.min(98,a.y+d.dy));saveBag()}else takeOut(d.n);suitcase()}
+  if(d.id){if(a.inn){mark();b.items.push({id:d.id,x:a.x,y:a.y,r:0});if(!b.free)spread(b);bagSel=b.items.length-1;saveBag()}}
+  else if(a.inn){mark();b.free=true;const x=b.items[d.n];x.x=Math.max(2,Math.min(98,a.x+d.dx));x.y=Math.max(2,Math.min(98,a.y+d.dy));saveBag()}else takeOut(d.n);suitcase()}
 let bagClick=0;addEventListener('pointerup',e=>endDrag(e));addEventListener('pointercancel',e=>endDrag(e,true));
 function takeOut(n){mark();const b=bag(),[x]=b.items.splice(n,1);bagSel=-1;saveBag();const i=byId(x?.id);if(i)toast(i.name+' taken out','Undo',()=>{toBag(b.id).items.splice(n,0,x);saveBag();suitcase()})}
-function turn(k){if(k==='undo')return undoBag();const b=bag(),x=b.items[bagSel];if(!x)return;if(k!=='out')mark();if(k==='up')x.s=Math.min(2,size(x)*1.15);if(k==='down')x.s=Math.max(.5,size(x)/1.15);if(k==='rl')x.r-=15;if(k==='rr')x.r+=15;if(k==='front'){b.items.push(...b.items.splice(bagSel,1));bagSel=b.items.length-1}if(k==='out')takeOut(bagSel);else saveBag();suitcase()}
-cs.addEventListener('click',e=>{const q=s=>e.target.closest(s);let t;if((t=q('[data-b]')))return turn(t.dataset.b);if((t=q('[data-tray]'))){bagCat=t.dataset.tray;suitcase();$('#tray').scrollTo(0,0);return}
+function turn(k){if(k==='undo')return undoBag();const b=bag(),x=b.items[bagSel];if(!x)return;if(k!=='out'){mark();b.free=true}if(k==='up')x.s=Math.min(2,size(x)*1.15);if(k==='down')x.s=Math.max(.12,size(x)/1.15);if(k==='rl')x.r-=15;if(k==='rr')x.r+=15;if(k==='front'){b.items.push(...b.items.splice(bagSel,1));bagSel=b.items.length-1}if(k==='out')takeOut(bagSel);else saveBag();suitcase()}
+cs.addEventListener('click',e=>{const q=s=>e.target.closest(s);let t;if((t=q('[data-focc]'))){fitOcc=t.dataset.focc;if(fits)makeFits();return drawFits()}
+  if((t=q('[data-ft]'))){const k=fits?.list[t.closest('[data-fit]').dataset.fit];if(!k)return;if(t.dataset.ft==='wear')return wearLook(k);put('looks',{id:uid(),name:`${OCC[fits.occ]}, ${bag().name}`,look:{...k},added:Date.now()});return toast('Look saved','See it',()=>location.hash='mixer')}
+  if((t=q('[data-fo]')))return openItem(fits.list[t.closest('[data-fit]').dataset.fit][t.dataset.slot]);if((t=q('[data-po]')))return openItem(t.dataset.po);if((t=q('[data-pr]'))){takeOut(bag().items.findIndex(x=>x.id===t.dataset.pr));return suitcase()}
+  if((t=q('[data-b]')))return turn(t.dataset.b);if((t=q('[data-tray]'))){bagCat=t.dataset.tray;suitcase();$('#tray').scrollTo(0,0);return}
   if((t=q('.tp'))){if(Date.now()-bagClick<350)return;const id=t.dataset.id,n=bag().items.findIndex(x=>x.id===id);if(n<0)packMany([id]);else takeOut(n);return suitcase()}
   if((t=q('.bp'))&&!e.detail){bagSel=+t.dataset.n;drawBag();$(`.bp[data-n="${bagSel}"]`)?.focus();return}
   if((t=q('[data-bag]'))){const k=t.dataset.bag;if(k==='new')newBag();else if(k==='del'){const b=structuredClone(bag());clearTimeout(bagT);bagT=0;bagLive=null;bagId='';saved.bags.delete(b.id);del('bags',b.id);toast(b.name+' deleted','Undo',()=>{bagLive=b;bagId=b.id;put('bags',b)})}else{flushBag();bagLive=null;bagId=k;keep('bag',k)}bagSel=-1;suitcase()}});
-cs.addEventListener('keydown',e=>{if(!e.target.closest('.bp'))return;const n=+e.target.dataset.n,x=bag().items[n],m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1.5],ArrowDown:[0,1.5]}[e.key];if(!m&&!['Delete','Backspace','r','R','+','=','-'].includes(e.key))return;e.preventDefault();bagSel=n;if(['+','=','-'].includes(e.key)){turn(e.key==='-'?'down':'up');$(`.bp[data-n="${n}"]`)?.focus();return}if(!['Delete','Backspace'].includes(e.key))mark();if(m){x.x+=m[0];x.y+=m[1];saveBag()}else if(e.key.toLowerCase()==='r'){x.r+=15;saveBag()}else takeOut(n);suitcase();$(`.bp[data-n="${n}"]`)?.focus()});
+cs.addEventListener('keydown',e=>{if(!e.target.closest('.bp'))return;const n=+e.target.dataset.n,x=bag().items[n],m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1.5],ArrowDown:[0,1.5]}[e.key];if(!m&&!['Delete','Backspace','r','R','+','=','-'].includes(e.key))return;e.preventDefault();bagSel=n;if(['+','=','-'].includes(e.key)){turn(e.key==='-'?'down':'up');$(`.bp[data-n="${n}"]`)?.focus();return}if(!['Delete','Backspace'].includes(e.key)){mark();bag().free=true}if(m){x.x+=m[0];x.y+=m[1];saveBag()}else if(e.key.toLowerCase()==='r'){x.r+=15;saveBag()}else takeOut(n);suitcase();$(`.bp[data-n="${n}"]`)?.focus()});
 $('#bagname').oninput=e=>{bag().name=e.target.value.slice(0,60);saveBag()};
 $('#b-look').onclick=()=>{const n=packMany(Object.values(makeLook({t:+$('#m-t').value,occ:ui.mocc||'everyday'})));toast(n?`Added ${n} ${n===1?'piece':'pieces'}.${lacking().length?` You have no ${lackText()} saved yet, so it is not a full outfit.`:''}`:'Those pieces are already packed. Try again for others.')};
 $('#b-clear').onclick=()=>{const b=bag(),old=b.items;if(!old.length)return;mark();b.items=[];bagSel=-1;saveBag();suitcase();toast('Suitcase emptied','Undo',()=>{toBag(b.id).items=old;saveBag();suitcase()})};
+
+// ---- outfits made only from what is in this suitcase
+let fits=null,fitOcc='';
+const packedNow=()=>bag().items.map(x=>byId(x.id)).filter(Boolean);
+function makeFits(){const b=bag(),pool=packedNow(),of=k=>pool.filter(SLOTS[k][1]),occ=fitOcc||b.wx?.occ||'everyday',layer=of('outer').length,t=b.wx?.t??(layer?12:23);
+  const bases=[...of('dress').map(d=>({dress:d.id})),...of('top').flatMap(a=>of('bottom').map(c=>({top:a.id,bottom:c.id})))],used=new Map(),out=[];
+  // each outfit starts from another dress, or top and bottom, and pieces worn less so far go first
+  while(bases.length&&out.length<6){const rate=x=>{const p=Object.values(x).map(byId);return p.reduce((s,i)=>s+score(i,{t,occ},p.filter(o=>o!==i))-(used.get(i.id)||0)*4,0)/p.length};
+    const best=bases.map((x,n)=>[rate(x),n]).sort((a,c)=>c[0]-a[0])[0][1],[base]=bases.splice(best,1),look=makeLook({t,occ,used,pool},base);Object.values(look).forEach(i=>used.set(i,(used.get(i)||0)+1));out.push(look)}
+  fits={bag:b.id,occ,list:out}}
+function drawFits(){const its=packedNow(),h=k=>its.some(SLOTS[k][1]),can=h('dress')||h('top')&&h('bottom'),b=bag(),occ=fitOcc||b.wx?.occ||'everyday';if(fits&&(fits.bag!==b.id||fits.list.some(l=>Object.values(l).some(i=>!its.some(x=>x.id===i)))))fits=null;
+  $('#f-occ').innerHTML=Object.entries(OCC).map(([k,n])=>`<button data-focc="${k}" ${press(k,occ)}>${n}</button>`).join('');$('#f-make').disabled=!can;$('#f-make').textContent=fits?'Make new ones':'Make outfits';
+  $('#f-note').textContent=!can?`Pack ${h('top')?'bottoms':h('bottom')?'a top':'a top and bottoms'}, or a dress, to make outfits.`:!fits?'Uses only what you packed above.':fits.list.length<6?`${fits.list.length===1?'This is the only outfit':'These are all '+fits.list.length+' outfits'} your packed tops, bottoms and dresses can make.`:'Each one uses a different top and bottom, or dress. Pack more for more choice.';
+  $('#fits').innerHTML=(fits?.list||[]).map((k,n)=>`<div class="card" data-fit="${n}"><div class="board wall">${board(k,'data-fo')}</div><div class="btns"><button class="link" data-ft="save">Save look</button><button class="link" data-ft="wear">Wore this</button></div></div>`).join('')}
+function drawPacked(){const b=bag(),l=b.items.map((x,n)=>({n,i:byId(x.id)})).filter(r=>r.i);$('#packed').innerHTML=Object.entries(CATS).map(([c,v])=>{const x=l.filter(r=>r.i.cat===c);return x.length?`<div class="pk"><h3>${v.n} <small>${x.length}</small></h3><div class="pks">${x.map(({n,i})=>`<div class="pkt"><button class="wall" data-po="${esc(i.id)}" aria-label="${esc(i.name)}"><img src="${esc(src(i))}" alt=""></button><small>${esc(i.name)}</small><button class="link" data-pr="${esc(i.id)}" aria-label="Take out ${esc(i.name)}">Take out</button></div>`).join('')}</div></div>`:''}).join('')||'<p class="note">Nothing packed yet.</p>'}
+$('#f-make').onclick=()=>{makeFits();drawFits()};
+$('#b-spread').onclick=()=>{const b=bag();if(!b.items.length)return;mark();b.free=false;spread(b);bagSel=-1;saveBag();suitcase()};
 
 /* ---------- weather: Open-Meteo, in the browser, no key ---------- */
 // Days are plain YYYY-MM-DD text everywhere here. dayNo turns one into a day count without any time zone.
@@ -600,7 +630,7 @@ $('#v-trips').addEventListener('click',e=>{const a=e.target.closest('[data-t]')?
   const b=e.target.closest('.wx-day [data-slot]');if(b)return pickSlot(+dj,b.dataset.slot);
   if(a==='wx')refresh(trip,true);
   if(a==='re'){const d=trip.days[dj],used=new Map();looks().forEach(i=>used.set(i,(used.get(i)||0)+1));d.look=makeLook({...(needs(trip,+dj)||{t:18,occ:trip.occ,subs:trip.subs}),used});d.edited=unsaved=true;trips()}
-  if(a==='all'){if(!trip.days.some(known))return toast('The weather is needed first. Try again in a moment.');dress(trip,true);trip.old=false;unsaved=true;trips()}if(a==='pack'){newBag(trip.city?.name||trip.place.split(',')[0]);packMany([...new Set(looks())]);location.hash='suitcase'}if(a==='save'){saveTrip();unsaved=false;trips();toast('Trip saved')}
+  if(a==='all'){if(!trip.days.some(known))return toast('The weather is needed first. Try again in a moment.');dress(trip,true);trip.old=false;unsaved=true;trips()}if(a==='pack'){newBag(trip.city?.name||trip.place.split(',')[0]);{const w=trip.days.filter(known);bag().wx={occ:trip.occ,...(w.length?{t:Math.round(mean(w.map(d=>(d.hi+d.lo)/2)))}:{})}}packMany([...new Set(looks())]);location.hash='suitcase'}if(a==='save'){saveTrip();unsaved=false;trips();toast('Trip saved')}
   if(a==='gap'){openEdit();$('#e-wish').checked=true}
   const r=e.target.closest('[data-trip]');if(r){const k=saved.trips.get(r.dataset.trip);if(a==='open')openTrip(k);if(a==='deltrip'){del('trips',k.id);toast('Trip deleted','Undo',()=>put('trips',k))}}});
 $('#v-trips').addEventListener('change',e=>{const id=e.target.dataset.pack;if(!id)return;trip.packed={...trip.packed,[id]:e.target.checked};if(saved.trips.has(trip.id))saveTrip()});
