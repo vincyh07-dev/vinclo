@@ -4,7 +4,7 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('pend:'+k))??d}cat
 const iso=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,day=(s,n=0)=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d+n)};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6),money=n=>'$'+(+n||0).toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
 const F=c=>Math.round(c*9/5+32),deg=c=>`${F(c)}°F / ${Math.round(c)}°C`,cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
-const ui=Object.assign({theme:'noir',layout:'rail',season:'',occ:'',show:'',color:'',brand:''},load('ui',{}));
+const ui=Object.assign({theme:'noir',layout:'rail',season:'',occ:'',show:'',color:'',brand:''},load('ui',{}),{season:'',occ:'',show:'',color:'',brand:''}); // a season or filter is not remembered, so every visit starts with the whole closet
 let cat='',sub='',q='';
 const saved={items:new Map(),looks:new Map(),trips:new Map(),bags:new Map(),prefs:new Map()};let loaded=false;const calm=matchMedia('(prefers-reduced-motion:reduce)');
 
@@ -52,6 +52,14 @@ function takeClear(m){for(const id of CLEAR){const c=m.get(id);if(c&&!c.photo)m.
 function takeBack(m){if(dead.delete('bozeman'))keep('dead',[...dead]);let n=0;const b=m.get('bozeman');if(b?.gone){const o={...b};delete o.gone;delete o.goneAt;m.set('bozeman',o);n++}
   const has=n=>[...m.values()].some(x=>plain(x.name)===plain(n.name)&&plain(x.brand)===plain(n.brand)&&plain(x.shade)===plain(n.shade));
   for(const i of MY_ITEMS)if(!m.has(i.id)&&!dead.has(i.id)&&!has(i)){m.set(i.id,{...i});n++}takeClear(m);return n}
+// Moose Knuckles, every Oak + Fort piece and the Bozeman boots come back once, wherever they went (key pend:back2).
+const RETURN=MY_ITEMS.filter(i=>/^(oak-|moose-jacket$|bozeman$)/.test(i.id));
+// Larger pictures for four pieces, once (key pend:hd1). A piece with my own photo keeps it.
+const HD=['af1','converse','joocyee-c33','mac-solstice'];
+function takeHd(m){for(const n of MY_ITEMS){const c=HD.includes(n.id)&&m.get(n.id);if(!c)continue;const o={...c};if(!c.photo)o.img=n.img;if(n.id==='mac-solstice'){o.shape=n.shape;if(/^Picture is NARS/.test(c.todo||''))o.todo=n.todo}m.set(c.id,o)}}
+function takeReturn(m){let n=0;for(const i of RETURN){const c=m.get(i.id);if(c&&!c.gone)continue;if([...m.values()].some(x=>!x.gone&&!x.wish&&plain(x.name)===plain(i.name)&&plain(x.brand)===plain(i.brand)&&plain(x.shade)===plain(i.shade)))continue;
+    const o={...(c||i)};delete o.gone;delete o.goneAt;m.set(i.id,o);n++}
+  if(RETURN.filter(i=>dead.delete(i.id)).length)keep('dead',[...dead]);return n}
 function dropDoubles(m){const kept=new Map(),swap=[];
   for(const i of [...m.values()].sort((a,b)=>MINE.has(b.id)-MINE.has(a.id)||(a.added||0)-(b.added||0))){if(i.gone||!plain(i.brand)||!plain(i.name))continue;
     const key=[i.brand,i.name,i.shade,!!i.wish].map(plain).join('|'),l=kept.get(key)||[],id=l.find(x=>{const s=plain(m.get(x).size),t=plain(i.size);return!s||!t||s===t});
@@ -75,6 +83,8 @@ function localLoad(){for(const k in saved)for(const o of load(k,[]))saved[k].set
     keep('list',LIST_DATE);keep('step',STEP)}
   else if(addNew()&&!keepAll('items'))return;
   if(!load('back1',false)){const n=takeBack(saved.items);if(!keepAll('items'))return;keep('back1',true);if(n)notice=`${n} ${n===1?'piece is':'pieces are'} back in your closet`}
+  if(!load('back2',false)){const n=takeReturn(saved.items);if(!keepAll('items'))return;keep('back2',true);if(n)notice=`${n} ${n===1?'piece is':'pieces are'} back in your closet`}
+  if(!load('hd1',false)){takeHd(saved.items);if(!keepAll('items'))return;keep('hd1',true)}
   keep('known',[...new Set([...known,...MINE])]);keep('seeded',true)}
 function put(k,o){saved[k].set(o.id,o);keepAll(k);render()}
 function del(k,id){saved[k].delete(id);keepAll(k);render()}
@@ -84,7 +94,7 @@ async function connect(){localLoad();await openPhotos();loaded=true;render();if(
 
 /* ---------- export and import ---------- */
 const asData=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
-async function backup(){const o={app:'Penderie',version:1,saved:new Date().toISOString()};for(const k in saved)o[k]=[...saved[k].values()];o.dead=[...dead];o.list=LIST_DATE;o.step=STEP;o.beauty14=o.real42=o.back1=true;o.photos={};
+async function backup(){const o={app:'Penderie',version:1,saved:new Date().toISOString()};for(const k in saved)o[k]=[...saved[k].values()];o.dead=[...dead];o.list=LIST_DATE;o.step=STEP;o.beauty14=o.real42=o.back1=o.back2=o.hd1=true;o.photos={};
   if(shelf)for(const i of o.items)if(i.photo?.startsWith('idb:')){const id=i.photo.slice(4),b=await ask(photos('readonly').get(id));if(b)o.photos[id]=await asData(b)}return o}
 $('#x-out').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(await backup(),null,1)],{type:'application/json'}));a.download=`penderie-${iso()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Exported everything, photos included')};
 $('#x-in').onclick=()=>$('#x-file').click();
@@ -92,7 +102,7 @@ $('#x-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
   const before=Object.fromEntries(Object.keys(saved).map(k=>[k,new Map(saved[k])])),dead0=[...dead];
   try{for(const[id,d]of Object.entries(o.photos||{}))if(/^data:image\//.test(d)&&shelf)await savePhoto(id,await(await fetch(d)).blob())}catch{return toast('The photos in that file could not be read, so nothing changed.')}
   const fill=(m,gone)=>{dead.clear();gone.forEach(id=>dead.add(id));keep('dead',gone);for(const id of gone)m.items.delete(id);for(const k in saved){saved[k]=m[k];keepAll(k)}bagLive=null;sceneKey='';render()};
-  const file=Object.fromEntries(Object.keys(saved).map(k=>[k,new Map((Array.isArray(o[k])?o[k]:[]).filter(x=>typeof x?.id==='string').map(x=>[x.id,x]))]));if(o.list!==LIST_DATE)for(const id of LIST_OUT)file.items.delete(id);if(o.step!==STEP)takeStep(file.items,MINE,o.step);if(!o.beauty14)takeBeauty(file.items,new Set([...before.items.keys(),...dead0]));if(!o.real42)takeReal(file.items,new Set([...before.items.keys(),...dead0]));if(!o.back1)takeClear(file.items); // an older export gets today's list too
+  const file=Object.fromEntries(Object.keys(saved).map(k=>[k,new Map((Array.isArray(o[k])?o[k]:[]).filter(x=>typeof x?.id==='string').map(x=>[x.id,x]))]));if(o.list!==LIST_DATE)for(const id of LIST_OUT)file.items.delete(id);if(o.step!==STEP)takeStep(file.items,MINE,o.step);if(!o.beauty14)takeBeauty(file.items,new Set([...before.items.keys(),...dead0]));if(!o.real42)takeReal(file.items,new Set([...before.items.keys(),...dead0]));if(!o.back1)takeClear(file.items);if(!o.hd1)takeHd(file.items); // an older export gets today's list too
   fill(Object.fromEntries(Object.keys(saved).map(k=>[k,new Map([...before[k],...file[k]])])),[...new Set([...dead0,...(Array.isArray(o.dead)?o.dead:[]).filter(x=>typeof x==='string')])]);
   const n=[...file.items.keys()].filter(id=>saved.items.has(id)).length;toast(`Imported ${n} ${n===1?'piece':'pieces'}`,'Undo',()=>fill(before,dead0),9000)};
 // removed pieces stay in saved.items with gone set, and nothing outside the Removed list sees them
@@ -156,6 +166,8 @@ function closet(){
   const ks=Object.keys(CATS).filter(k=>match({cat:k,sub:''}).length),cs0=Object.keys(CATS),nx=cat&&[...cs0.slice(cs0.indexOf(cat)+1),...cs0].find(k=>ks.includes(k));$('#next').innerHTML=nx&&nx!==cat?`<button data-go="${nx}"><span>Next</span><b>${CATS[nx].n}</b></button>`:'';
   $('#foot').textContent=`${l.length} ${l.length===1?'piece':'pieces'}. Saved in this browser only.`;
   $('#pickb').hidden=!l.length&&!picking;
+  const cut=ui.show==='wish'?0:match({sub:'',season:'',occ:'',show:'',color:'',brand:'',q:''}).length-l.length,why=[ui.season&&cap(ui.season),...on].filter(Boolean);
+  $('#hid').hidden=!cut||!l.length;$('#hid').innerHTML=cut&&l.length?`${cut} ${cut===1?'piece is':'pieces are'} hidden by ${esc(why.join(', '))}. <button class="link" id="showall">Show all</button>`:'';
   const key=JSON.stringify([ui.layout,cat,l,ui.layout==='flatlay'?layPos():0]);if(layQuiet){layQuiet=false;sceneKey=key}if(key===sceneKey)return;sceneKey=key;
   const none=cat&&!all().some(i=>i.cat===cat);$('#scene').innerHTML=l.length?L[ui.layout](l):none?`<div class="empty wall"><b>No ${CATS[cat].n.toLowerCase()} yet</b>Add your first from a photo.<br><button class="pill" id="add2">Add ${CATS[cat].n.toLowerCase()}</button></div>`:`<div class="empty wall"><b>${all().length?'Nothing matches':'Your rail is empty'}</b>${all().length?'Try another season or clear the filter.':'Add your first piece from a photo.'}<br><button class="pill" id="${all().length?'clr':'add2'}">${all().length?'Clear all filters':'Add piece'}</button></div>`;
   const showPan=!cat&&ui.layout==='rail';
@@ -188,7 +200,7 @@ const clearAll=()=>{q=$('#f-q').value='';setUI({season:'',occ:'',show:'',color:'
 sc.addEventListener('click',e=>{const t=e.target.closest('.it');if(t){if(justDragged)return;if(picking){const id=t.dataset.id;picking.delete(id)||picking.add(id);activate(t);return paintPick()}
    if(ptr!=='mouse'&&e.detail&&t.closest('.rail,.ledge')&&!t.classList.contains('on'))return activate(t);
    return openItem(t.dataset.id)}
-  if(e.target.id==='tidy'){const old=layPos();put('prefs',{id:'flatlay',pos:{}});toast('Tidied up','Undo',()=>put('prefs',{id:'flatlay',pos:old}))}if(e.target.id==='clr')clearAll();if(e.target.id==='add2')openEdit()});
+  if(e.target.id==='tidy'){const old=layPos();put('prefs',{id:'flatlay',pos:{}});toast('Tidied up','Undo',()=>put('prefs',{id:'flatlay',pos:old}))}if(e.target.id==='clr'||e.target.id==='showall')clearAll();if(e.target.id==='add2')openEdit()});
 sc.addEventListener('keydown',e=>{const y=e.target.closest('.lay .it'),mv={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(y&&mv&&!picking){e.preventDefault();y.style.left=Math.max(-4,Math.min(94,parseFloat(y.style.left)+mv[0]))+'%';y.style.top=Math.max(-3,Math.min(94,parseFloat(y.style.top)+mv[1]))+'%';clearTimeout(keepLay.t);keepLay.t=setTimeout(()=>keepLay(y),500);return}const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const t=e.target.closest('.it'),n=d>0?t?.nextElementSibling:t?.previousElementSibling;if(n?.matches('.it')){e.preventDefault();n.focus({preventScroll:true});n.scrollIntoView({inline:'center',block:'nearest',behavior:calm.matches?'auto':'smooth'});activate(n)}});
 
 /* ---------- removing pieces ---------- */
