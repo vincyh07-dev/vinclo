@@ -203,9 +203,12 @@ const piece=(i,st='')=>{const a=dims(i);return`<button class="it ${a.hang?'':'sh
 const capt='<div class="cap"><span class="cn"></span></div>';
 // --m is the tallest piece on this shelf, so everything keeps its relative size and still fills the height
 const tall=(l,min)=>Math.max(min,...l.map(i=>{const a=dims(i);return a.h+(a.hang&&a.bare?26:0)})).toFixed(0);
-// the clothes rail on Everything is split by type, each with its name above the rail. A piece is dragged within its own type.
-const byType=l=>Object.entries(CATS.clothing.subs).map(([s,n])=>{const x=l.filter(i=>i.sub===s);return x.length?`<span class="rl"><b>${n}</b></span>${x.map(i=>piece(i)).join('')}`:''}).join('');
-const stage=(l,hang,cap=1)=>`<div class="stage wall"><div class="grab">${hang?`<div class="rail ${l.length<4?'few':''}" style="--m:${tall(l,235)}"><div class="rod"></div>${cat?l.map(i=>piece(i)).join(''):byType(l)}</div>`:`<div class="ledge" style="--m:${tall(l,150)}">${l.map(i=>piece(i)).join('')}</div>`}</div>${cap?capt:''}</div>`;
+// every shelf on Everything is split by type, each with its name above. A piece is dragged within its own type.
+// Clothes follow the order of CATS. The others follow the order I dragged them into, so sorted pieces stay where they are.
+function byType(l,hang){const c=l[0]?.cat,all0=hang?null:[...l].sort(byAdded),mine=all0?.some((i,n)=>i!==l[n]),g=Object.entries(CATS[c]?.subs||{}).map(([s,n])=>({n,x:l.filter(i=>i.sub===s)})).filter(r=>r.x.length);
+  if(mine){const mid=r=>l.indexOf(r.x[r.x.length>>1]);g.sort((a,b)=>mid(a)-mid(b))}
+  let was=null;return g.map(r=>{const m=was?`margin-left:max(${hang?44:10}px,${Math.round(was.n.length*7.4+20-was.x.length*(hang?26:24)-(hang?0:24))}px - ${was.x.reduce((a,i)=>a+dims(i).w,0).toFixed(0)}*var(--u))`:'';was=r;return`<span class="rl" style="${m}"><b>${r.n}</b></span>${r.x.map(i=>piece(i)).join('')}`}).join('')}
+const stage=(l,hang,cap=1)=>`<div class="stage wall"><div class="grab">${hang?`<div class="rail ${l.length<4?'few':''}" style="--m:${tall(l,235)}"><div class="rod"></div>${cat?l.map(i=>piece(i)).join(''):byType(l,1)}</div>`:`<div class="ledge ${cat?'':'named'}" style="--m:${tall(l,150)}">${cat?l.map(i=>piece(i)).join(''):byType(l)}</div>`}</div>${cap?capt:''}</div>`;
 const grid=l=>`<div class="idx">${l.map(i=>`<button class="it ${isHang(i)?'':'shelfy'}" data-id="${esc(i.id)}"><span class="pic wall"><img src="${esc(src(i))}" alt="" loading="lazy"></span><b>${esc(i.name)}</b><small>${esc([i.brand,i.via].filter(Boolean).join(', '))}</small></button>`).join('')}</div>`;
 // one row per type, so a whole section is visible without opening anything
 const rows=(l,f)=>Object.entries(CATS[cat].subs).map(([s,n])=>{const x=l.filter(i=>i.sub===s);return x.length?`<div class="srow" id="row-${s}"><div class="sl"><h2>${n}</h2><small>${x.length}</small></div><div class="sc">${f(x)}</div></div>`:''}).join('');
