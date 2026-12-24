@@ -232,6 +232,7 @@ const DIMS={
  "tb-yoga-flares": [270, 998],
  "tcfs-01": [706, 748, 122],
  "tcfs-09": [63, 469, 150],
+ "tcfs-pencil-01": [112, 815, 150],
  "tf-leopard": [584, 800, 150],
  "timage": [448, 436, 102],
  "timage-primer": [162, 656, 172],

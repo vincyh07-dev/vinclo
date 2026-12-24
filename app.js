@@ -93,6 +93,7 @@ function localLoad(){for(const k in saved)for(const o of load(k,[]))saved[k].set
   if(!load('back1',false)){const n=takeBack(saved.items);if(!keepAll('items'))return;keep('back1',true);if(n)notice=`${n} ${n===1?'piece is':'pieces are'} back in your closet`}
   if(!load('back2',false)){const n=takeReturn(saved.items);if(!keepAll('items'))return;keep('back2',true);if(n)notice=`${n} ${n===1?'piece is':'pieces are'} back in your closet`}
   if(!load('hd1',false)){takeHd(saved.items);if(!keepAll('items'))return;keep('hd1',true)}
+  const outs=load('outs',[]),out=LIST_OUT.filter(id=>!outs.includes(id));if(out.length){if(out.filter(id=>saved.items.delete(id)).length&&!keepAll('items'))return;keep('outs',LIST_OUT)}
   keep('known',[...new Set([...known,...MINE])]);keep('seeded',true)}
 function put(k,o){saved[k].set(o.id,o);keepAll(k);render()}
 function del(k,id){saved[k].delete(id);keepAll(k);render()}
@@ -102,7 +103,7 @@ async function connect(){localLoad();await openPhotos();loaded=true;render();if(
 
 /* ---------- export and import ---------- */
 const asData=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
-async function backup(){const o={app:'Vinclo',version:1,saved:new Date().toISOString()};for(const k in saved)o[k]=[...saved[k].values()];o.dead=[...dead];o.list=LIST_DATE;o.step=STEP;o.beauty14=o.real42=o.back1=o.back2=o.hd1=o.real53=true;o.photos={};
+async function backup(){const o={app:'Vinclo',version:1,saved:new Date().toISOString()};for(const k in saved)o[k]=[...saved[k].values()];o.dead=[...dead];o.list=LIST_DATE;o.outs=LIST_OUT;o.step=STEP;o.beauty14=o.real42=o.back1=o.back2=o.hd1=o.real53=true;o.photos={};
   if(shelf)for(const i of o.items)if(i.photo?.startsWith('idb:')){const id=i.photo.slice(4),b=await ask(photos('readonly').get(id));if(b)o.photos[id]=await asData(b)}return o}
 $('#x-out').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(await backup(),null,1)],{type:'application/json'}));a.download=`vinclo-${iso()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Exported everything, photos included')};
 $('#x-in').onclick=()=>$('#x-file').click();
@@ -110,7 +111,7 @@ $('#x-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
   const before=Object.fromEntries(Object.keys(saved).map(k=>[k,new Map(saved[k])])),dead0=[...dead];
   try{for(const[id,d]of Object.entries(o.photos||{}))if(/^data:image\//.test(d)&&shelf)await savePhoto(id,await(await fetch(d)).blob())}catch{return toast('The photos in that file could not be read, so nothing changed.')}
   const fill=(m,gone)=>{dead.clear();gone.forEach(id=>dead.add(id));keep('dead',gone);for(const id of gone)m.items.delete(id);for(const k in saved){saved[k]=m[k];keepAll(k)}bagLive=null;sceneKey='';render()};
-  const file=Object.fromEntries(Object.keys(saved).map(k=>[k,new Map((Array.isArray(o[k])?o[k]:[]).filter(x=>typeof x?.id==='string').map(x=>[x.id,x]))]));if(o.list!==LIST_DATE)for(const id of LIST_OUT)file.items.delete(id);if(o.step!==STEP)takeStep(file.items,MINE,o.step);if(!o.beauty14)takeBeauty(file.items,new Set([...before.items.keys(),...dead0]));if(!o.real42)takeReal(file.items,new Set([...before.items.keys(),...dead0]));if(!o.real53)takeReal15(file.items,new Set([...before.items.keys(),...dead0]));if(!o.back1)takeClear(file.items);if(!o.hd1)takeHd(file.items); // an older export gets today's list too
+  const file=Object.fromEntries(Object.keys(saved).map(k=>[k,new Map((Array.isArray(o[k])?o[k]:[]).filter(x=>typeof x?.id==='string').map(x=>[x.id,x]))]));for(const id of LIST_OUT)if(!o.outs?.includes(id))file.items.delete(id);if(o.step!==STEP)takeStep(file.items,MINE,o.step);if(!o.beauty14)takeBeauty(file.items,new Set([...before.items.keys(),...dead0]));if(!o.real42)takeReal(file.items,new Set([...before.items.keys(),...dead0]));if(!o.real53)takeReal15(file.items,new Set([...before.items.keys(),...dead0]));if(!o.back1)takeClear(file.items);if(!o.hd1)takeHd(file.items); // an older export gets today's list too
   fill(Object.fromEntries(Object.keys(saved).map(k=>[k,new Map([...before[k],...file[k]])])),[...new Set([...dead0,...(Array.isArray(o.dead)?o.dead:[]).filter(x=>typeof x==='string')])]);
   const n=[...file.items.keys()].filter(id=>saved.items.has(id)).length;toast(`Imported ${n} ${n===1?'piece':'pieces'}`,'Undo',()=>fill(before,dead0),9000)};
 // removed pieces stay in saved.items with gone set, and nothing outside the Removed list sees them

@@ -13,6 +13,9 @@ function placeholder(sub){if(_blank.has(sub))return _blank.get(sub);
 // These photos have no hanger in them, so the page adds one.
 const BARE=['polo-cardigan','oak-funnel','oak-square','oak-ribbed','oak-vest','oak-polo','oak-jersey','oak-hoodie','oak-suitvest','burberry-scarf','adidas-denim','alo-sway','cider-cable','cider-stripe','uniqlo-heattech','uniqlo-f1','ur-moto','roots-teddy-real','roots-hoodie-real','roots-ls-real'];
 const DRAWN={lipstick:112,earrings:56};
+// Clothes are shown at a similar size, whatever the size of their photo: each type has one target, the side of a square with the same area.
+const FIT={tops:530,knits:530,outerwear:570,dresses:500,scarves:430,swim:430,short:400,long:490};
+const fit=(it,w,h)=>(FIT[it.sub]||FIT[h/w<1.7?'short':'long'])/Math.sqrt(w*h)*.409;
 function art(it){let k=it.img||it.id;const blank=!DIMS[k];if(blank)k='n-'+it.shape;const d=DIMS[k];if(!d||(blank&&!DRAWN[it.shape]))return placeholder(it.sub);
   const[w,h,s]=d,src=`img/${k}.webp`,hang=it.cat==='clothing',H=s||DRAWN[it.shape]||150;
-  return hang?{src,w:w*.409,h:h*.409,hang,blank,bare:BARE.includes(k)}:{src,w:w/h*H,h:H,hang,blank}}
+  const f=hang&&fit(it,w,h);return hang?{src,w:w*f,h:h*f,hang,blank,bare:BARE.includes(k)}:{src,w:w/h*H,h:H,hang,blank}}
