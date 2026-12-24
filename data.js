@@ -1,9 +1,9 @@
 // Sections, options, colour themes and typical-climate fallback
 const CATS={
- clothing:{n:'Clothing',subs:{dresses:'Dresses',tops:'Tops',knits:'Knitwear',bottoms:'Bottoms',outerwear:'Coats and jackets',scarves:'Scarves'}},
+ clothing:{n:'Clothing',subs:{dresses:'Dresses',tops:'Tops',knits:'Knitwear',bottoms:'Bottoms',outerwear:'Coats and jackets',scarves:'Scarves',swim:'Swimwear'}},
  shoes:{n:'Shoes',subs:{heels:'Heels',boots:'Boots',flats:'Flats',sneakers:'Sneakers',sandals:'Sandals'}},
  bags:{n:'Bags',subs:{shoulder:'Shoulder bags',totes:'Totes',evening:'Evening'}},
- accessories:{n:'Accessories',subs:{jewelry:'Jewelry',hats:'Hats',sunglasses:'Sunglasses'}},
+ accessories:{n:'Accessories',subs:{jewelry:'Jewelry',hats:'Hats',sunglasses:'Sunglasses',hair_acc:'Hair accessories',belts:'Belts'}},
  makeup:{n:'Makeup',subs:{lips:'Lips',eyes:'Eyes',cheeks:'Cheeks',face:'Face',nails:'Nails'}},
  perfume:{n:'Perfume',subs:{floral:'Floral',fresh:'Fresh',woody:'Woody',gourmand:'Gourmand'}},
  skincare:{n:'Skin and hair',subs:{cleanse:'Cleansers',tone:'Toners and mists',treat:'Serums',moisturize:'Moisturizers',hand:'Hand care',sun:'Sunscreen',mask:'Masks',body:'Body care',hair:'Hair care'}}};

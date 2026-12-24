@@ -1,0 +1,5604 @@
+{
+ "total": 170,
+ "items": [
+  {
+   "id": "oak-funnel",
+   "img": "oak-funnel",
+   "cat": "clothing",
+   "sub": "outerwear",
+   "shape": "funnel",
+   "brand": "Oak + Fort",
+   "name": "High funnel neck cropped drawstring jacket",
+   "color": "#ddd8cb",
+   "fabric": "55% cotton, 45% nylon",
+   "seasons": [
+    "spring",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work"
+   ],
+   "warm": 3,
+   "price": 103.6,
+   "notes": "Silver Birch, size XS. Was $148.",
+   "shade": "Silver Birch",
+   "size": "XS"
+  },
+  {
+   "id": "oak-square",
+   "img": "oak-square",
+   "cat": "clothing",
+   "sub": "knits",
+   "shape": "square",
+   "brand": "Oak + Fort",
+   "name": "Button front square neck sweater",
+   "color": "#4d1422",
+   "fabric": "69% viscose, 31% polyester",
+   "seasons": [
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party"
+   ],
+   "warm": 2,
+   "price": 29.99,
+   "notes": "Wine, size XS",
+   "shade": "Wine",
+   "size": "XS"
+  },
+  {
+   "id": "oak-ribbed",
+   "img": "oak-ribbed",
+   "cat": "clothing",
+   "sub": "tops",
+   "shape": "ribbed",
+   "brand": "Oak + Fort",
+   "name": "Ribbed long sleeve top with cutouts",
+   "color": "#ece6da",
+   "fabric": "72% polyester, 24% rayon, 4% spandex",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "party"
+   ],
+   "warm": 1,
+   "price": 14.99,
+   "notes": "Ivory, size M",
+   "shade": "Ivory",
+   "size": "M"
+  },
+  {
+   "id": "oak-vest",
+   "img": "oak-vest",
+   "cat": "clothing",
+   "sub": "tops",
+   "shape": "vest",
+   "brand": "Oak + Fort",
+   "name": "Button up sweater vest",
+   "color": "#1b1a1b",
+   "fabric": "69% viscose, 31% polyester",
+   "seasons": [
+    "spring",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work"
+   ],
+   "warm": 1,
+   "price": 29.99,
+   "notes": "Black Cream, size S",
+   "shade": "Black Cream",
+   "size": "S"
+  },
+  {
+   "id": "oak-polo",
+   "img": "oak-polo",
+   "cat": "clothing",
+   "sub": "tops",
+   "shape": "polo",
+   "brand": "Oak + Fort",
+   "name": "Cropped knit contrast trim top",
+   "color": "#1b1a1b",
+   "fabric": "69% viscose, 31% polyester",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "occ": [
+    "everyday",
+    "work"
+   ],
+   "warm": 0,
+   "price": 19.99,
+   "notes": "Black Cream, size M",
+   "shade": "Black Cream",
+   "size": "M"
+  },
+  {
+   "id": "oak-jersey",
+   "img": "oak-jersey",
+   "cat": "clothing",
+   "sub": "tops",
+   "shape": "jersey",
+   "brand": "Oak + Fort",
+   "name": "Fort Studios jersey",
+   "color": "#1d1c1c",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 19.99,
+   "notes": "Black, size S",
+   "shade": "Black",
+   "size": "S"
+  },
+  {
+   "id": "oak-hoodie",
+   "img": "oak-hoodie",
+   "cat": "clothing",
+   "sub": "knits",
+   "shape": "hoodie",
+   "brand": "Oak + Fort",
+   "name": "Relaxed varsity graphic hoodie",
+   "color": "#182a50",
+   "fabric": "",
+   "seasons": [
+    "fall",
+    "winter",
+    "spring"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 3,
+   "price": 29.99,
+   "notes": "",
+   "shade": "Navy, 94",
+   "todo": "Size to add"
+  },
+  {
+   "id": "burberry-scarf",
+   "img": "burberry-scarf",
+   "cat": "clothing",
+   "sub": "scarves",
+   "shape": "scarf",
+   "brand": "Burberry",
+   "name": "Logo wool scarf",
+   "color": "#1a1918",
+   "fabric": "Wool",
+   "seasons": [
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work"
+   ],
+   "warm": 3,
+   "price": 425,
+   "notes": "Black and calico beige, 100% wool, 168 x 33 cm. Price is the burberry.com list price.",
+   "shade": "Black and calico beige",
+   "size": "168 x 33 cm"
+  },
+  {
+   "id": "armani-balm",
+   "img": "armani-balm",
+   "cat": "makeup",
+   "sub": "lips",
+   "shape": "stick",
+   "brand": "Armani Beauty",
+   "name": "Prisma Flash Glossy Color Lip Balm",
+   "color": "#94483a",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "12 Maple Flash, warm mahogany. 3.5 mL",
+   "shade": "12 Maple Flash, warm mahogany",
+   "size": "3.5 mL"
+  },
+  {
+   "id": "tower-gloss",
+   "img": "tower-gloss",
+   "cat": "makeup",
+   "sub": "lips",
+   "shape": "gloss",
+   "brand": "Tower 28",
+   "name": "ShineOn Lip Jelly, mini",
+   "color": "#cf8a86",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Pistachio. From the Everyday Must Duo. 1.18 mL",
+   "shade": "Pistachio",
+   "size": "Mini, 1.18 mL"
+  },
+  {
+   "id": "rhode-tanline",
+   "img": "rhode-tanline",
+   "cat": "makeup",
+   "sub": "cheeks",
+   "shape": "stick",
+   "brand": "Rhode",
+   "name": "Pocket Blush",
+   "color": "#c37c6c",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Tan Line, a pinky tan",
+   "shade": "Tan Line"
+  },
+  {
+   "id": "rare-neutral",
+   "img": "rare-neutral",
+   "cat": "makeup",
+   "sub": "cheeks",
+   "shape": "compact",
+   "brand": "Rare Beauty",
+   "name": "Stay Vulnerable Melting Cream Blush",
+   "color": "#c9908a",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Nearly Neutral, a soft neutral pink",
+   "shade": "Nearly Neutral"
+  },
+  {
+   "id": "judydoll-all",
+   "img": "judydoll-all",
+   "cat": "makeup",
+   "sub": "cheeks",
+   "shape": "compact",
+   "brand": "Judydoll",
+   "name": "Pretty Blush",
+   "color": "#cf9778",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "35 Toasted Milk Tea"
+  },
+  {
+   "id": "toofaced",
+   "img": "toofaced",
+   "cat": "makeup",
+   "sub": "cheeks",
+   "shape": "compact",
+   "brand": "Too Faced",
+   "name": "Cloud Crush Blurring Blush",
+   "color": "#e8848c",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "Head in the Clouds"
+  },
+  {
+   "id": "ct-dreams",
+   "img": "ct-dreams",
+   "cat": "makeup",
+   "sub": "eyes",
+   "shape": "quad",
+   "brand": "Charlotte Tilbury",
+   "name": "Pillow Talk Dreams",
+   "color": "#a86f62",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": ""
+  },
+  {
+   "id": "nars-narsissist",
+   "img": "nars-narsissist",
+   "cat": "makeup",
+   "sub": "eyes",
+   "shape": "palette",
+   "brand": "NARS",
+   "name": "Narsissist Wanted Eyeshadow Palette",
+   "color": "#8c6452",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "Limited edition"
+  },
+  {
+   "id": "nars-duo-1",
+   "img": "nars-duo-1",
+   "cat": "makeup",
+   "sub": "eyes",
+   "shape": "duo",
+   "brand": "NARS",
+   "name": "Eyeshadow duo",
+   "color": "#8a4a58",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "Kuala Lumpur"
+  },
+  {
+   "id": "pt-winter",
+   "img": "pt-winter",
+   "cat": "makeup",
+   "sub": "eyes",
+   "shape": "six",
+   "brand": "Patrick Ta",
+   "name": "Major Dimension Dream Date",
+   "color": "#9d6a62",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "Holiday 2026 limited edition"
+  },
+  {
+   "id": "pt-matte",
+   "img": "pt-matte",
+   "cat": "makeup",
+   "sub": "eyes",
+   "shape": "six",
+   "brand": "Patrick Ta",
+   "name": "Major Dimension Essential Artistry Edit",
+   "color": "#a5785f",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Light, all matte",
+   "shade": "Light"
+  },
+  {
+   "id": "tf-leopard",
+   "img": "tf-leopard",
+   "cat": "makeup",
+   "sub": "eyes",
+   "shape": "quad",
+   "brand": "Tom Ford",
+   "name": "Leopard eyeshadow quad",
+   "color": "#8f6338",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "todo": "Photo is a close match, confirm the quad"
+  },
+  {
+   "id": "mascara-jp",
+   "img": "mascara-jp",
+   "cat": "makeup",
+   "sub": "eyes",
+   "shape": "mascara",
+   "brand": "Heroine Make",
+   "name": "KISSME mascara",
+   "color": "#1a1718",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "Black",
+   "todo": "Confirm the version, photo is Volume and Curl"
+  },
+  {
+   "id": "mascara-lilac",
+   "img": "mascara-lilac",
+   "cat": "makeup",
+   "sub": "eyes",
+   "shape": "mascara",
+   "brand": "Maybelline",
+   "name": "Sky High lash primer mascara (睫毛撑得膏), light purple tube",
+   "color": "#d9c4dc",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Paid ¥76.06",
+   "shade": "轻透妈生睫 Black",
+   "via": "Taobao"
+  },
+  {
+   "id": "mascara-judydoll",
+   "img": "mascara-judydoll",
+   "cat": "makeup",
+   "sub": "eyes",
+   "shape": "mascara",
+   "brand": "Judydoll",
+   "name": "Curling Iron Mascara",
+   "color": "#1a1718",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "01 Black"
+  },
+  {
+   "id": "caliray",
+   "img": "caliray",
+   "cat": "makeup",
+   "sub": "face",
+   "shape": "gloss",
+   "brand": "caliray",
+   "name": "Hideaway Under Eye Color Corrector Concealer",
+   "color": "#f0c4bd",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Dawn, fair with pink undertones (cool). 0.25 oz",
+   "shade": "Dawn",
+   "size": "0.25 oz"
+  },
+  {
+   "id": "ooo-contour",
+   "img": "ooo-contour",
+   "cat": "makeup",
+   "sub": "face",
+   "shape": "pencil",
+   "brand": "OUT OF OFFICE",
+   "name": "Dual-End Contour Pencil",
+   "color": "#a5866f",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "01"
+  },
+  {
+   "id": "fenty-amber",
+   "img": "fenty-amber",
+   "cat": "makeup",
+   "sub": "face",
+   "shape": "stick",
+   "brand": "Fenty Beauty",
+   "name": "Match Stix Contour Skinstick",
+   "color": "#a67c61",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Amber",
+   "todo": "Brand to confirm",
+   "shade": "Amber"
+  },
+  {
+   "id": "tcfs-01",
+   "img": "tcfs-01",
+   "cat": "makeup",
+   "sub": "face",
+   "shape": "trio",
+   "brand": "Too Cool For School",
+   "name": "Artclass By Rodin Shading",
+   "color": "#a88468",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "01 Classic",
+   "shade": "01 Classic"
+  },
+  {
+   "id": "tcfs-09",
+   "img": "tcfs-09",
+   "cat": "makeup",
+   "sub": "face",
+   "shape": "trio",
+   "brand": "Too Cool For School",
+   "name": "Product to confirm, 09",
+   "color": "#9b8276",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "todo": "Which product this is",
+   "shade": "09"
+  },
+  {
+   "id": "ct-powder",
+   "img": "ct-powder",
+   "cat": "makeup",
+   "sub": "face",
+   "shape": "pressed",
+   "brand": "Charlotte Tilbury",
+   "name": "Airbrush Flawless Finish powder",
+   "color": "#e8c9ae",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "todo": "Shade to add"
+  },
+  {
+   "id": "laneige-powder",
+   "img": "laneige-powder",
+   "cat": "makeup",
+   "sub": "face",
+   "shape": "loose",
+   "brand": "LANEIGE",
+   "name": "Neo Blurring Powder",
+   "color": "#f1e6df",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": ""
+  },
+  {
+   "id": "nars-powder",
+   "img": "nars-powder",
+   "cat": "makeup",
+   "sub": "face",
+   "shape": "pressed",
+   "brand": "NARS",
+   "name": "Light Reflecting Pressed Setting Powder",
+   "color": "#efe9ea",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Crystal, very light to light. 10 g",
+   "shade": "Crystal",
+   "size": "10 g"
+  },
+  {
+   "id": "saie-spray",
+   "img": "saie-spray",
+   "cat": "makeup",
+   "sub": "face",
+   "shape": "spray",
+   "brand": "Saie",
+   "name": "CitySet setting spray",
+   "color": "#d9d2c8",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": ""
+  },
+  {
+   "id": "penhaligon",
+   "img": "penhaligon",
+   "cat": "perfume",
+   "sub": "floral",
+   "shape": "flacon",
+   "brand": "Penhaligon's",
+   "name": "The Coveted Duchess Rose",
+   "color": "#cf8f8f",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Mandarin, rose, vanilla and wood"
+  },
+  {
+   "id": "bvlgari",
+   "img": "bvlgari",
+   "cat": "perfume",
+   "sub": "floral",
+   "shape": "round",
+   "brand": "Bvlgari",
+   "name": "Omnia Crystalline Eau de Toilette",
+   "color": "#e6e2dc",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "size": "100 mL"
+  },
+  {
+   "id": "tamburins",
+   "img": "tamburins",
+   "cat": "perfume",
+   "sub": "woody",
+   "shape": "tall",
+   "brand": "Tamburins",
+   "name": "Holy Metal",
+   "color": "#b9bcc0",
+   "fabric": "",
+   "seasons": [
+    "fall",
+    "winter",
+    "spring"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": ""
+  },
+  {
+   "id": "jomalone",
+   "img": "jomalone",
+   "cat": "perfume",
+   "sub": "fresh",
+   "shape": "flacon",
+   "brand": "Jo Malone",
+   "name": "English Pear & Freesia Cologne, mini",
+   "color": "#e2cf9d",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "fall",
+    "summer"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "size": "9 mL",
+   "todo": "Confirm the size"
+  },
+  {
+   "id": "dior",
+   "img": "dior",
+   "cat": "perfume",
+   "sub": "floral",
+   "shape": "bow",
+   "brand": "Dior",
+   "name": "Miss Dior Blooming Bouquet",
+   "color": "#eab8b9",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "todo": "Version to confirm"
+  },
+  {
+   "id": "tower-spray",
+   "img": "tower-spray",
+   "cat": "skincare",
+   "sub": "tone",
+   "shape": "spray",
+   "brand": "Tower 28",
+   "name": "SOS Daily Rescue Facial Spray",
+   "color": "#e8451c",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "From the Everyday Must Duo. 60 mL",
+   "size": "60 mL"
+  },
+  {
+   "id": "torriden-pads",
+   "img": "torriden-pads",
+   "cat": "skincare",
+   "sub": "tone",
+   "shape": "pads",
+   "brand": "Torriden",
+   "name": "Dive In Multi Pad",
+   "color": "#c9dbe6",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 18.99,
+   "notes": "",
+   "size": "80 pads"
+  },
+  {
+   "id": "torriden-serum",
+   "img": "torriden-serum",
+   "cat": "skincare",
+   "sub": "treat",
+   "shape": "dropper",
+   "brand": "Torriden",
+   "name": "Dive In Serum",
+   "color": "#7ea9cd",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 17.99,
+   "notes": ""
+  },
+  {
+   "id": "centella",
+   "img": "centella",
+   "cat": "skincare",
+   "sub": "treat",
+   "shape": "dropper",
+   "brand": "SKIN1004",
+   "name": "Madagascar Centella Tone Brightening Capsule Ampoule",
+   "color": "#e6e3d8",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 17.99,
+   "notes": ""
+  },
+  {
+   "id": "numbuzin",
+   "img": "numbuzin",
+   "cat": "skincare",
+   "sub": "moisturize",
+   "shape": "jar",
+   "brand": "numbuzin",
+   "name": "No.1 Pantothenic B5 Active Soothing Cream",
+   "color": "#e3cfc4",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 18.19,
+   "notes": "From Olive Young"
+  },
+  {
+   "id": "laneige-cream",
+   "img": "laneige-cream",
+   "cat": "skincare",
+   "sub": "moisturize",
+   "shape": "tube",
+   "brand": "LANEIGE",
+   "name": "Water Bank Blue Hyaluronic Cream",
+   "color": "#9dbfd3",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Moisture barrier repair. 100 mL",
+   "size": "100 mL"
+  },
+  {
+   "id": "ouai-hand",
+   "img": "ouai-hand",
+   "cat": "skincare",
+   "sub": "hand",
+   "shape": "tube",
+   "brand": "OUAI",
+   "name": "Hand Lotion",
+   "color": "#e9e4dc",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "Dean Street",
+   "todo": "Scent to confirm"
+  },
+  {
+   "id": "adidas-denim",
+   "img": "adidas-denim",
+   "cat": "clothing",
+   "sub": "outerwear",
+   "shape": "funnel",
+   "brand": "adidas Originals",
+   "name": "3 Stripe denim track jacket",
+   "color": "#26272a",
+   "fabric": "100% cotton",
+   "seasons": [
+    "spring",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 2,
+   "price": 0,
+   "notes": "",
+   "shade": "Black",
+   "size": "",
+   "todo": "Size to add"
+  },
+  {
+   "id": "lulu-jacket",
+   "img": "lulu-jacket",
+   "cat": "clothing",
+   "sub": "outerwear",
+   "shape": "funnel",
+   "brand": "lululemon",
+   "name": "Define Jacket *Nulu",
+   "color": "#ebe4d6",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 2,
+   "price": 0,
+   "notes": "",
+   "shade": "White, gold zips",
+   "size": "",
+   "todo": "Size to add"
+  },
+  {
+   "id": "lulu-navy",
+   "img": "lulu-navy",
+   "cat": "clothing",
+   "sub": "bottoms",
+   "shape": "trousers",
+   "brand": "lululemon",
+   "name": "Define wide leg pants",
+   "color": "#1c2336",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 1,
+   "price": 0,
+   "notes": "",
+   "shade": "Dark blue",
+   "size": "",
+   "todo": "Size to add"
+  },
+  {
+   "id": "alo-sway",
+   "img": "alo-sway",
+   "cat": "clothing",
+   "sub": "bottoms",
+   "shape": "trousers",
+   "brand": "ALO",
+   "name": "Sway Bootcut Sweatpant",
+   "color": "#1d1d1e",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 2,
+   "price": 0,
+   "notes": "",
+   "shade": "Black",
+   "size": "",
+   "todo": "Size to confirm"
+  },
+  {
+   "id": "oak-suitvest",
+   "img": "oak-suitvest",
+   "cat": "clothing",
+   "sub": "tops",
+   "shape": "vest",
+   "brand": "Oak + Fort",
+   "name": "Button Front Suiting Vest",
+   "color": "#121214",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "work",
+    "everyday",
+    "party"
+   ],
+   "warm": 1,
+   "price": 20.99,
+   "notes": "",
+   "shade": "Black",
+   "size": "",
+   "todo": "Size to add"
+  },
+  {
+   "id": "fog-sweat",
+   "img": "fog-sweat",
+   "cat": "clothing",
+   "sub": "knits",
+   "shape": "sweater",
+   "brand": "Fear of God Essentials",
+   "name": "Logo sweatshirt",
+   "color": "#ddd9d0",
+   "fabric": "",
+   "seasons": [
+    "fall",
+    "winter",
+    "spring"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 3,
+   "price": 112,
+   "notes": "",
+   "shade": "Light oatmeal",
+   "size": "",
+   "todo": "Size to confirm"
+  },
+  {
+   "id": "cider-cable",
+   "img": "cider-cable",
+   "cat": "clothing",
+   "sub": "knits",
+   "shape": "sweater",
+   "brand": "Cider",
+   "name": "Cable knit collar two tone long sleeve top",
+   "color": "#7a2430",
+   "fabric": "",
+   "seasons": [
+    "fall",
+    "winter",
+    "spring"
+   ],
+   "occ": [
+    "everyday",
+    "work"
+   ],
+   "warm": 2,
+   "price": 40.41,
+   "notes": "",
+   "shade": "Wine",
+   "size": "XS"
+  },
+  {
+   "id": "cider-stripe",
+   "img": "cider-stripe",
+   "cat": "clothing",
+   "sub": "tops",
+   "shape": "polo",
+   "brand": "Cider",
+   "name": "Knit collar stripe button mid-length sleeve top",
+   "color": "#1f2b4d",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall"
+   ],
+   "occ": [
+    "everyday",
+    "work"
+   ],
+   "warm": 1,
+   "price": 31.41,
+   "notes": "",
+   "shade": "Dark Navy",
+   "size": "XS"
+  },
+  {
+   "id": "cider-cloak",
+   "img": "cider-cloak",
+   "cat": "clothing",
+   "sub": "knits",
+   "shape": "sweater",
+   "brand": "Cider",
+   "name": "Striped funnel neck cloak sleeve sweater",
+   "color": "#2a2a2c",
+   "fabric": "",
+   "seasons": [
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 2,
+   "price": 34.11,
+   "notes": "",
+   "shade": "Black",
+   "size": "XS"
+  },
+  {
+   "id": "converse",
+   "img": "converse",
+   "cat": "shoes",
+   "sub": "sneakers",
+   "shape": "sneaker",
+   "brand": "Converse",
+   "name": "Chuck Taylor All Star Move Ox",
+   "color": "#1b1b1c",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 1,
+   "price": 91,
+   "notes": "",
+   "shade": "Black, white",
+   "size": "",
+   "todo": "Size to add"
+  },
+  {
+   "id": "af1",
+   "img": "af1",
+   "cat": "shoes",
+   "sub": "sneakers",
+   "shape": "sneaker",
+   "brand": "Nike",
+   "name": "Air Force 1",
+   "color": "#efefef",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 1,
+   "price": 79.97,
+   "notes": "",
+   "shade": "White, black",
+   "size": "",
+   "todo": "Size to add"
+  },
+  {
+   "id": "bozeman",
+   "img": "bozeman",
+   "cat": "shoes",
+   "sub": "boots",
+   "shape": "boot",
+   "brand": "Steve Madden",
+   "name": "Bozeman boot",
+   "color": "#3a2b22",
+   "fabric": "",
+   "seasons": [
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 3,
+   "price": 0,
+   "notes": "",
+   "shade": "Brown suede",
+   "size": "",
+   "todo": "Size to add"
+  },
+  {
+   "id": "docs",
+   "img": "docs",
+   "cat": "shoes",
+   "sub": "boots",
+   "shape": "boot",
+   "brand": "Dr. Martens",
+   "name": "Jadon platform boot",
+   "color": "#171717",
+   "fabric": "",
+   "seasons": [
+    "fall",
+    "winter",
+    "spring"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 3,
+   "price": 209.95,
+   "notes": "",
+   "shade": "Black",
+   "size": "",
+   "todo": "Size to add"
+  },
+  {
+   "id": "mlb-beanie",
+   "img": "mlb-beanie",
+   "cat": "accessories",
+   "sub": "hats",
+   "shape": "beret",
+   "brand": "MLB Korea",
+   "name": "New York Yankees knit beanie, gold NY",
+   "color": "#e9e2cf",
+   "fabric": "",
+   "seasons": [
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 2,
+   "price": 0,
+   "notes": "Listed at ¥299, style BNM07/BNBM2",
+   "shade": "Cream 奶油色",
+   "size": "",
+   "via": "Taobao"
+  },
+  {
+   "id": "cal-cap",
+   "img": "cal-cap",
+   "cat": "accessories",
+   "sub": "hats",
+   "shape": "hat",
+   "brand": "",
+   "name": "UC Berkeley Cal embroidered cap",
+   "color": "#1a1c22",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 35,
+   "notes": "",
+   "shade": "Black, tonal logo",
+   "size": "",
+   "via": "Shop College Wear"
+  },
+  {
+   "id": "rhode-toast",
+   "img": "rhode-toast",
+   "cat": "makeup",
+   "sub": "lips",
+   "shape": "gloss",
+   "brand": "Rhode",
+   "name": "Peptide Lip Tint",
+   "color": "#c48a80",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "Toast",
+   "size": ""
+  },
+  {
+   "id": "romand-pear",
+   "img": "romand-pear",
+   "cat": "makeup",
+   "sub": "lips",
+   "shape": "gloss",
+   "brand": "Romand",
+   "name": "Juicy Flush Lip Oil",
+   "color": "#d8745f",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "05 Pear Beige",
+   "size": ""
+  },
+  {
+   "id": "armani-216",
+   "img": "armani-216",
+   "cat": "makeup",
+   "sub": "lips",
+   "shape": "gloss",
+   "brand": "Armani Beauty",
+   "name": "Lip Maestro",
+   "color": "#9c2f24",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "216",
+   "size": "",
+   "todo": "Confirm it is Lip Maestro"
+  },
+  {
+   "id": "intoyou-w04",
+   "img": "intoyou-w04",
+   "cat": "makeup",
+   "sub": "lips",
+   "shape": "gloss",
+   "brand": "INTO YOU",
+   "name": "Watery lip",
+   "color": "#e05566",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "W04",
+   "size": "",
+   "todo": "Color in photo may differ"
+  },
+  {
+   "id": "intoyou-c01",
+   "img": "intoyou-c01",
+   "cat": "makeup",
+   "sub": "lips",
+   "shape": "gloss",
+   "brand": "INTO YOU",
+   "name": "Lip matte",
+   "color": "#b4513f",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "C01",
+   "size": "",
+   "todo": "Color in photo may differ"
+  },
+  {
+   "id": "girlcult",
+   "img": "girlcult",
+   "cat": "makeup",
+   "sub": "lips",
+   "shape": "gloss",
+   "brand": "Girlcult",
+   "name": "Lip color",
+   "color": "#7a3a34",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "羊皮书",
+   "size": "",
+   "todo": "Photo to confirm"
+  },
+  {
+   "id": "givenchy-11",
+   "img": "givenchy-11",
+   "cat": "makeup",
+   "sub": "lips",
+   "shape": "lipstick",
+   "brand": "Givenchy",
+   "name": "Rose Perfecto",
+   "color": "#e59a8e",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "11",
+   "size": "",
+   "todo": "Confirm the line, photo shows another shade"
+  },
+  {
+   "id": "lilybyred",
+   "img": "lilybyred",
+   "cat": "makeup",
+   "sub": "lips",
+   "shape": "gloss",
+   "brand": "lilybyred",
+   "name": "Lip tint",
+   "color": "#d4615f",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "02",
+   "size": "",
+   "todo": "Exact line to confirm"
+  },
+  {
+   "id": "joocyee-c33",
+   "img": "joocyee-c33",
+   "cat": "makeup",
+   "sub": "lips",
+   "shape": "gloss",
+   "brand": "Joocyee",
+   "name": "Multi-use cream (多用霜)",
+   "color": "#c0736a",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Paid ¥72.11",
+   "shade": "C33 奶蜜瓜",
+   "size": "",
+   "via": "Taobao"
+  },
+  {
+   "id": "hamming-03",
+   "img": "hamming-03",
+   "cat": "makeup",
+   "sub": "lips",
+   "shape": "lipstick",
+   "brand": "Hamming",
+   "name": "Lip product",
+   "color": "#a8564e",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "03",
+   "size": "",
+   "todo": "Photo to add"
+  },
+  {
+   "id": "mac-omega",
+   "img": "mac-omega",
+   "cat": "makeup",
+   "sub": "eyes",
+   "shape": "compact",
+   "brand": "MAC",
+   "name": "Eyeshadow",
+   "color": "#ceac94",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Used as contour",
+   "shade": "Omega",
+   "size": ""
+  },
+  {
+   "id": "fenty-diamond",
+   "img": "fenty-diamond",
+   "cat": "makeup",
+   "sub": "eyes",
+   "shape": "compact",
+   "brand": "Fenty Beauty",
+   "name": "Diamond Bomb",
+   "color": "#d9d6cf",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "",
+   "size": "",
+   "todo": "Shade to confirm"
+  },
+  {
+   "id": "natasha-dream",
+   "img": "natasha-dream",
+   "cat": "makeup",
+   "sub": "eyes",
+   "shape": "palette",
+   "brand": "Natasha Denona",
+   "name": "My Mini Dream palette",
+   "color": "#d9a99c",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "",
+   "size": ""
+  },
+  {
+   "id": "heroine-liner",
+   "img": "heroine-liner",
+   "cat": "makeup",
+   "sub": "eyes",
+   "shape": "pencil",
+   "brand": "Heroine Make",
+   "name": "KISSME Smooth Liquid Eyeliner",
+   "color": "#3a2a20",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 14.89,
+   "notes": "",
+   "shade": "02 Brown Black",
+   "size": "",
+   "todo": "Gold barrel in the order photo, confirm the line"
+  },
+  {
+   "id": "benefit-brow",
+   "img": "benefit-brow",
+   "cat": "makeup",
+   "sub": "eyes",
+   "shape": "pencil",
+   "brand": "Benefit",
+   "name": "Precisely, My Brow Pencil",
+   "color": "#5b4a40",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "4.5",
+   "size": ""
+  },
+  {
+   "id": "dear-dahlia",
+   "img": "dear-dahlia",
+   "cat": "makeup",
+   "sub": "face",
+   "shape": "foundation",
+   "brand": "Dear Dahlia",
+   "name": "Foundation tube",
+   "color": "#d9b394",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Paid ¥189",
+   "shade": "22N Natural Beige",
+   "size": "40 mL",
+   "via": "Taobao"
+  },
+  {
+   "id": "laneige-cushion",
+   "img": "laneige-cushion",
+   "cat": "makeup",
+   "sub": "face",
+   "shape": "compact",
+   "brand": "LANEIGE",
+   "name": "Neo Cushion",
+   "color": "#a9c3d6",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "22N",
+   "size": "",
+   "todo": "Shade to confirm"
+  },
+  {
+   "id": "mufe-y225",
+   "img": "mufe-y225",
+   "cat": "makeup",
+   "sub": "face",
+   "shape": "foundation",
+   "brand": "Make Up For Ever",
+   "name": "Ultra HD Foundation",
+   "color": "#c79d7c",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "Y225",
+   "size": "",
+   "todo": "Confirm it is Ultra HD, photo shows another shade"
+  },
+  {
+   "id": "timage",
+   "img": "timage",
+   "cat": "makeup",
+   "sub": "face",
+   "shape": "compact",
+   "brand": "TIMAGE 彩棠",
+   "name": "Concealer palette 2.0",
+   "color": "#d9b797",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Paid ¥178.48",
+   "shade": "01 鹅绒盘",
+   "size": "",
+   "via": "Taobao"
+  },
+  {
+   "id": "mac-solstice",
+   "img": "mac-solstice",
+   "cat": "makeup",
+   "sub": "face",
+   "shape": "loose",
+   "brand": "MAC",
+   "name": "Setting powder",
+   "color": "#ece6df",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "Solstice",
+   "size": "",
+   "todo": "Photo may show another shade"
+  },
+  {
+   "id": "chacott",
+   "img": "chacott",
+   "cat": "makeup",
+   "sub": "face",
+   "shape": "pressed",
+   "brand": "Chacott",
+   "name": "Complexion Creator Pressed Powder",
+   "color": "#77737f",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "002 Pink",
+   "size": ""
+  },
+  {
+   "id": "ct-bronze",
+   "img": "ct-bronze",
+   "cat": "makeup",
+   "sub": "cheeks",
+   "shape": "compact",
+   "brand": "Charlotte Tilbury",
+   "name": "Filmstar Bronze & Glow",
+   "color": "#b98a62",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "",
+   "size": ""
+  },
+  {
+   "id": "mac-fix",
+   "img": "mac-fix",
+   "cat": "makeup",
+   "sub": "face",
+   "shape": "spray",
+   "brand": "MAC",
+   "name": "Prep + Prime Fix+",
+   "color": "#dfe3e4",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "",
+   "size": ""
+  },
+  {
+   "id": "jadore",
+   "img": "jadore",
+   "cat": "perfume",
+   "sub": "floral",
+   "shape": "tall",
+   "brand": "Dior",
+   "name": "J'adore Eau de Toilette, Roller-Pearl",
+   "color": "#e3b566",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "",
+   "size": ""
+  },
+  {
+   "id": "fragonard",
+   "img": "fragonard",
+   "cat": "perfume",
+   "sub": "floral",
+   "shape": "flacon",
+   "brand": "Fragonard",
+   "name": "Grenade Pivoine Parfum",
+   "color": "#c79a3a",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "",
+   "size": ""
+  },
+  {
+   "id": "jm-magnolia",
+   "img": "jm-magnolia",
+   "cat": "perfume",
+   "sub": "floral",
+   "shape": "flacon",
+   "brand": "Jo Malone",
+   "name": "Star Magnolia Cologne",
+   "color": "#d9cdd2",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "Limited edition, white cap",
+   "size": ""
+  },
+  {
+   "id": "jm-honeysuckle",
+   "img": "jm-honeysuckle",
+   "cat": "perfume",
+   "sub": "floral",
+   "shape": "tall",
+   "brand": "Jo Malone",
+   "name": "Honeysuckle & Davana Cologne, mini",
+   "color": "#d5d6b4",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "",
+   "size": "9 mL",
+   "todo": "Confirm the size"
+  },
+  {
+   "id": "boj",
+   "img": "boj",
+   "cat": "skincare",
+   "sub": "sun",
+   "shape": "tube",
+   "brand": "Beauty of Joseon",
+   "name": "Relief Sun",
+   "color": "#ddd3b8",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "",
+   "size": "",
+   "todo": "Confirm it is Relief Sun"
+  },
+  {
+   "id": "biore",
+   "img": "biore",
+   "cat": "skincare",
+   "sub": "sun",
+   "shape": "tube",
+   "brand": "Bioré",
+   "name": "UV Aqua Rich",
+   "color": "#3aa9c4",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "",
+   "size": ""
+  },
+  {
+   "id": "paula-liquid",
+   "img": "paula-liquid",
+   "cat": "skincare",
+   "sub": "treat",
+   "shape": "tube",
+   "brand": "Paula's Choice",
+   "name": "2% BHA Liquid Exfoliant",
+   "color": "#3d4045",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "",
+   "size": ""
+  },
+  {
+   "id": "paula-body",
+   "img": "paula-body",
+   "cat": "skincare",
+   "sub": "body",
+   "shape": "tube",
+   "brand": "Paula's Choice",
+   "name": "Weightless Body Treatment 2% BHA",
+   "color": "#c9b0cf",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "",
+   "size": ""
+  },
+  {
+   "id": "ouai-dry",
+   "img": "ouai-dry",
+   "cat": "skincare",
+   "sub": "hair",
+   "shape": "spray",
+   "brand": "OUAI",
+   "name": "Super Dry Shampoo",
+   "color": "#a9b8d2",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "",
+   "size": ""
+  },
+  {
+   "id": "lilyeve-shampoo",
+   "img": "lilyeve-shampoo",
+   "cat": "skincare",
+   "sub": "hair",
+   "shape": "tube",
+   "brand": "Lilyeve",
+   "name": "Grow:Turn shampoo",
+   "color": "#e4742f",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "",
+   "size": "",
+   "todo": "Confirm the orange or green one"
+  },
+  {
+   "id": "lilyeve-ampoule",
+   "img": "lilyeve-ampoule",
+   "cat": "skincare",
+   "sub": "hair",
+   "shape": "tube",
+   "brand": "Lilyeve",
+   "name": "Grow:Turn brush ampoule",
+   "color": "#e4d3c4",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "",
+   "size": ""
+  },
+  {
+   "id": "oak-skirt",
+   "img": "oak-skirt",
+   "cat": "clothing",
+   "sub": "bottoms",
+   "shape": "skirt",
+   "brand": "Oak + Fort",
+   "name": "Knit mini skirt",
+   "color": "#121214",
+   "fabric": "69% viscose, 31% polyester",
+   "seasons": [
+    "spring",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party"
+   ],
+   "warm": 1,
+   "price": 0,
+   "notes": "",
+   "shade": "Black Cream",
+   "size": "",
+   "todo": "Size to add"
+  },
+  {
+   "id": "mlb-tee",
+   "img": "mlb-tee",
+   "cat": "clothing",
+   "sub": "tops",
+   "shape": "tee",
+   "brand": "MLB Korea",
+   "name": "New York Yankees SS26 Emtreet logo T-shirt",
+   "color": "#17181b",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 117,
+   "notes": "Listed at $117 on Novelship",
+   "shade": "Black",
+   "size": "",
+   "todo": "Size to add"
+  },
+  {
+   "id": "polo-cardigan",
+   "img": "polo-cardigan",
+   "cat": "clothing",
+   "sub": "knits",
+   "shape": "cardigan",
+   "brand": "Polo Ralph Lauren",
+   "name": "Cable knit cardigan",
+   "color": "#2b3a55",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work"
+   ],
+   "warm": 2,
+   "price": 209,
+   "notes": "Listed at $209 on eBay",
+   "shade": "Navy",
+   "size": "",
+   "todo": "Size to add"
+  },
+  {
+   "id": "tn-hoodie",
+   "img": "tn-hoodie",
+   "cat": "clothing",
+   "sub": "knits",
+   "shape": "hoodie",
+   "brand": "TOWARDSNAN",
+   "name": "Letter logo fleece hoodie",
+   "color": "#1c1b3a",
+   "fabric": "",
+   "seasons": [
+    "fall",
+    "winter",
+    "spring"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 3,
+   "price": 0,
+   "notes": "Listed from ¥63.20",
+   "shade": "Navy 藏蓝色",
+   "size": "",
+   "todo": "Size to add",
+   "via": "Taobao"
+  },
+  {
+   "id": "ins-zip",
+   "img": "ins-zip",
+   "cat": "clothing",
+   "sub": "outerwear",
+   "shape": "funnel",
+   "brand": "INSstudios",
+   "name": "Zip hoodie",
+   "color": "#161617",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 2,
+   "price": 0,
+   "notes": "Paid ¥124",
+   "shade": "Classic black",
+   "size": "L",
+   "via": "Taobao"
+  },
+  {
+   "id": "znzw-cargo",
+   "img": "znzw-cargo",
+   "cat": "clothing",
+   "sub": "bottoms",
+   "shape": "trousers",
+   "brand": "ZAZN",
+   "name": "Wide leg cargo pants, long version",
+   "color": "#1b1c1f",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 1,
+   "price": 0,
+   "notes": "Paid ¥127.15",
+   "shade": "Black",
+   "size": "S",
+   "via": "Taobao"
+  },
+  {
+   "id": "nico-black",
+   "img": "nico-black",
+   "cat": "clothing",
+   "sub": "bottoms",
+   "shape": "jeans",
+   "brand": "NICO vogue",
+   "name": "Low rise slight flare jeans",
+   "color": "#121214",
+   "fabric": "Denim",
+   "seasons": [
+    "spring",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work"
+   ],
+   "warm": 2,
+   "price": 0,
+   "notes": "Listed at ¥95",
+   "shade": "Black",
+   "size": "",
+   "todo": "Size to add",
+   "via": "Taobao"
+  },
+  {
+   "id": "nico-light",
+   "img": "nico-light",
+   "cat": "clothing",
+   "sub": "bottoms",
+   "shape": "jeans",
+   "brand": "NICO original",
+   "name": "High waist flare jeans",
+   "color": "#a9b6bf",
+   "fabric": "Denim",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 1,
+   "price": 0,
+   "notes": "Listed from ¥78.28",
+   "shade": "Light wash",
+   "size": "",
+   "todo": "Size to add",
+   "via": "Taobao"
+  },
+  {
+   "id": "flare-long",
+   "img": "flare-long",
+   "cat": "clothing",
+   "sub": "bottoms",
+   "shape": "jeans",
+   "brand": "",
+   "name": "Slight flare jeans, long version",
+   "color": "#19191a",
+   "fabric": "Denim",
+   "seasons": [
+    "spring",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work"
+   ],
+   "warm": 2,
+   "price": 0,
+   "notes": "Paid ¥71.08",
+   "shade": "Black",
+   "size": "M",
+   "via": "Taobao"
+  },
+  {
+   "id": "xn-ring",
+   "img": "xn-ring",
+   "cat": "accessories",
+   "sub": "jewelry",
+   "shape": "earrings",
+   "brand": "巷南 Xiangnan",
+   "name": "繁星 knot open ring",
+   "color": "#cfd2d6",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Listed from ¥51.90",
+   "shade": "Silver",
+   "size": "",
+   "todo": "999 or 925 silver to confirm",
+   "via": "Taobao"
+  },
+  {
+   "id": "xn-chain",
+   "img": "xn-chain",
+   "cat": "accessories",
+   "sub": "jewelry",
+   "shape": "earrings",
+   "brand": "巷南 Xiangnan",
+   "name": "Chain drop earrings",
+   "color": "#cfd2d6",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Paid ¥33.91",
+   "shade": "925 silver",
+   "size": "",
+   "via": "Taobao"
+  },
+  {
+   "id": "xn-cross",
+   "img": "xn-cross",
+   "cat": "accessories",
+   "sub": "jewelry",
+   "shape": "earrings",
+   "brand": "巷南 Xiangnan",
+   "name": "Cross stud earrings",
+   "color": "#cfd2d6",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Paid ¥39.94",
+   "shade": "925 silver",
+   "size": "",
+   "todo": "Photo to add",
+   "via": "Taobao"
+  },
+  {
+   "id": "joocyee-m302",
+   "img": "joocyee-m302",
+   "cat": "makeup",
+   "sub": "cheeks",
+   "shape": "compact",
+   "brand": "Joocyee",
+   "name": "Matte highlighter",
+   "color": "#eee2d2",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Paid ¥68.71",
+   "shade": "M302 奶象牙",
+   "size": "",
+   "via": "Taobao"
+  },
+  {
+   "id": "timage-primer",
+   "img": "timage-primer",
+   "cat": "makeup",
+   "sub": "face",
+   "shape": "foundation",
+   "brand": "TIMAGE 彩棠",
+   "name": "Moisturizing makeup primer",
+   "color": "#a9dcd6",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Paid ¥178.48",
+   "shade": "01 Hydrating",
+   "size": "40 g",
+   "via": "Taobao"
+  },
+  {
+   "id": "ariul-wipes",
+   "img": "ariul-wipes",
+   "cat": "skincare",
+   "sub": "cleanse",
+   "shape": "tube",
+   "brand": "Ariul",
+   "name": "Lip and eye remover pads",
+   "color": "#2fb3a8",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 4.49,
+   "notes": "",
+   "shade": "",
+   "size": ""
+  },
+  {
+   "id": "torriden-foam",
+   "img": "torriden-foam",
+   "cat": "skincare",
+   "sub": "cleanse",
+   "shape": "tube",
+   "brand": "Torriden",
+   "name": "Dive In Cleansing Foam",
+   "color": "#eef1f3",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 11.89,
+   "notes": "",
+   "shade": "",
+   "size": ""
+  },
+  {
+   "id": "bifesta",
+   "img": "bifesta",
+   "cat": "skincare",
+   "sub": "cleanse",
+   "shape": "tube",
+   "brand": "Mandom Bifesta",
+   "name": "Micellar Eye Makeup Remover",
+   "color": "#6cc3e8",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 7.99,
+   "notes": "",
+   "shade": "",
+   "size": "145 mL"
+  },
+  {
+   "id": "mediheal",
+   "img": "mediheal",
+   "cat": "skincare",
+   "sub": "mask",
+   "shape": "tube",
+   "brand": "MEDIHEAL",
+   "name": "98% Madecassoside sheet mask, 1 box",
+   "color": "#1d5a68",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 13.99,
+   "notes": "",
+   "shade": "",
+   "size": ""
+  },
+  {
+   "id": "menokin",
+   "img": "menokin",
+   "cat": "skincare",
+   "sub": "mask",
+   "shape": "dropper",
+   "brand": "MENOKIN",
+   "name": "30 Seconds Quick Bubble Mask",
+   "color": "#f0dc3c",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 24.99,
+   "notes": "",
+   "shade": "Bright, glutathione",
+   "size": ""
+  },
+  {
+   "id": "babyfoot",
+   "img": "babyfoot",
+   "cat": "skincare",
+   "sub": "body",
+   "shape": "tube",
+   "brand": "Baby Foot",
+   "name": "Exfoliating foot mask, 60 min",
+   "color": "#d8301f",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "",
+   "size": "M",
+   "todo": "Price to add, photo may be a different version"
+  },
+  {
+   "id": "dove-scrub",
+   "img": "dove-scrub",
+   "cat": "skincare",
+   "sub": "body",
+   "shape": "jar",
+   "brand": "Dove Japan",
+   "name": "Creamy body scrub",
+   "color": "#f3cfd6",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 9.49,
+   "notes": "",
+   "shade": "Sakura and musk",
+   "size": ""
+  },
+  {
+   "id": "banmu-wash",
+   "img": "banmu-wash",
+   "cat": "skincare",
+   "sub": "body",
+   "shape": "tube",
+   "brand": "半亩花田",
+   "name": "Jasmine petal body wash",
+   "color": "#e6e58a",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 7.89,
+   "notes": "",
+   "shade": "庭院茉莉 Garden jasmine",
+   "size": "500 mL"
+  },
+  {
+   "id": "taozuo-hand",
+   "img": "taozuo-hand",
+   "cat": "skincare",
+   "sub": "hand",
+   "shape": "tube",
+   "brand": "桃作",
+   "name": "Mango seed butter hand cream, set of 4",
+   "color": "#d8ceb8",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 9.99,
+   "notes": "",
+   "shade": "Clean Soap, Flower Shop, Fig, agarwood",
+   "size": ""
+  },
+  {
+   "id": "spes-dry",
+   "img": "spes-dry",
+   "cat": "skincare",
+   "sub": "hair",
+   "shape": "spray",
+   "brand": "SPES 诗裴丝",
+   "name": "Volumizing dry shampoo spray",
+   "color": "#9fd9dc",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 8.53,
+   "notes": "",
+   "shade": "清甜柚香 Sweet pomelo",
+   "size": "150 mL"
+  },
+  {
+   "id": "torriden-lip",
+   "img": "torriden-lip",
+   "cat": "makeup",
+   "sub": "lips",
+   "shape": "gloss",
+   "brand": "Torriden",
+   "name": "Solid In Lip Essence",
+   "color": "#efe0a4",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 5.99,
+   "notes": "",
+   "shade": "",
+   "size": ""
+  },
+  {
+   "id": "mrwish-moon",
+   "img": "mrwish-moon",
+   "cat": "makeup",
+   "sub": "eyes",
+   "shape": "palette",
+   "brand": "MR.WISH 心愿先生",
+   "name": "Moon Bunny cluster lashes, glue free",
+   "color": "#2a2f55",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 8.19,
+   "notes": "",
+   "shade": "小月兔",
+   "size": ""
+  },
+  {
+   "id": "mrwish-feather",
+   "img": "mrwish-feather",
+   "cat": "makeup",
+   "sub": "eyes",
+   "shape": "palette",
+   "brand": "MR.WISH 心愿先生",
+   "name": "Feather oxygen cluster lashes, glue free",
+   "color": "#cbb6c6",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 7.19,
+   "notes": "",
+   "shade": "羽感氧气睫",
+   "size": ""
+  },
+  {
+   "id": "holika-cinnamon",
+   "img": "holika-cinnamon",
+   "cat": "makeup",
+   "sub": "eyes",
+   "shape": "compact",
+   "brand": "HOLIKA HOLIKA",
+   "name": "Single eyeshadow",
+   "color": "#8e5a52",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 5.99,
+   "notes": "",
+   "shade": "89 Cinnamon Spice",
+   "size": "2.1 g"
+  },
+  {
+   "id": "moose-jacket",
+   "img": "moose-jacket",
+   "cat": "clothing",
+   "sub": "outerwear",
+   "shape": "puffer",
+   "brand": "Moose Knuckles",
+   "name": "Reversible faux fur hooded jacket",
+   "color": "#5f7fb0",
+   "fabric": "",
+   "seasons": [
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 4,
+   "price": 394,
+   "notes": "Listed at $394 on Vestiaire Collective",
+   "shade": "Blue",
+   "size": "",
+   "todo": "Size to add"
+  },
+  {
+   "id": "uniqlo-blouse",
+   "img": "uniqlo-blouse",
+   "cat": "clothing",
+   "sub": "tops",
+   "shape": "shirt",
+   "brand": "UNIQLO",
+   "name": "Rayon Blouse",
+   "color": "#1d1d1f",
+   "fabric": "Rayon",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work"
+   ],
+   "warm": 1,
+   "price": 39.9,
+   "notes": "",
+   "shade": "Black",
+   "size": "",
+   "todo": "Size to add"
+  },
+  {
+   "id": "uniqlo-heattech",
+   "img": "uniqlo-heattech",
+   "cat": "clothing",
+   "sub": "tops",
+   "shape": "ribbed",
+   "brand": "UNIQLO",
+   "name": "HEATTECH crew neck long sleeve T-shirt",
+   "color": "#1f1f20",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 2,
+   "price": 0,
+   "notes": "",
+   "shade": "Black",
+   "size": "",
+   "todo": "Size and price to add"
+  },
+  {
+   "id": "uniqlo-f1",
+   "img": "uniqlo-f1",
+   "cat": "clothing",
+   "sub": "tops",
+   "shape": "tee",
+   "brand": "UNIQLO",
+   "name": "Disney x Formula 1 T-shirt",
+   "color": "#262e3d",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 1,
+   "price": 29.9,
+   "notes": "",
+   "shade": "Navy, white sleeve stripe",
+   "size": "",
+   "todo": "Size to add"
+  },
+  {
+   "id": "uniqlo-skort",
+   "img": "uniqlo-skort",
+   "cat": "clothing",
+   "sub": "bottoms",
+   "shape": "skirt",
+   "brand": "UNIQLO",
+   "name": "Wrap Skort",
+   "color": "#4b4b4d",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work"
+   ],
+   "warm": 1,
+   "price": 19.9,
+   "notes": "Was $40",
+   "shade": "Gray check",
+   "size": "",
+   "todo": "Check size, the listing said 2XS"
+  },
+  {
+   "id": "aritzia-tennis",
+   "img": "aritzia-tennis",
+   "cat": "clothing",
+   "sub": "bottoms",
+   "shape": "pleat",
+   "brand": "Aritzia",
+   "name": "MoveTech Tennis Pro Micro Skirt",
+   "color": "#161617",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 1,
+   "price": 38.99,
+   "notes": "",
+   "shade": "Black",
+   "size": "",
+   "todo": "Size to add"
+  },
+  {
+   "id": "ur-shorts",
+   "img": "ur-shorts",
+   "cat": "clothing",
+   "sub": "bottoms",
+   "shape": "trousers",
+   "brand": "Urban Revivo",
+   "name": "Chain Detail Shorts",
+   "color": "#1a1a1b",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "party"
+   ],
+   "warm": 0,
+   "price": 47.9,
+   "notes": "",
+   "shade": "Black",
+   "size": "S",
+   "todo": "Photo may be a different version"
+  },
+  {
+   "id": "ur-dress",
+   "img": "ur-dress",
+   "cat": "clothing",
+   "sub": "dresses",
+   "shape": "slip",
+   "brand": "Urban Revivo",
+   "name": "Scoop Neck Sleeveless Denim Dress",
+   "color": "#232b42",
+   "fabric": "Denim",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party"
+   ],
+   "warm": 1,
+   "price": 47.9,
+   "notes": "",
+   "shade": "Blue",
+   "size": "S"
+  },
+  {
+   "id": "ur-shirt",
+   "img": "ur-shirt",
+   "cat": "clothing",
+   "sub": "tops",
+   "shape": "shirt",
+   "brand": "Urban Revivo",
+   "name": "Patch Pocket Tailored Seamed Shirt",
+   "color": "#efefec",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work"
+   ],
+   "warm": 1,
+   "price": 26.9,
+   "notes": "",
+   "shade": "White",
+   "size": "S",
+   "todo": "Photo is a stand-in, add your own"
+  },
+  {
+   "id": "ur-moto",
+   "img": "ur-moto",
+   "cat": "clothing",
+   "sub": "outerwear",
+   "shape": "funnel",
+   "brand": "Urban Revivo",
+   "name": "Textured Mock Neck Cropped Jacket",
+   "color": "#33291f",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "party"
+   ],
+   "warm": 2,
+   "price": 79.9,
+   "notes": "",
+   "shade": "Dark brown",
+   "size": "",
+   "todo": "Size to add"
+  },
+  {
+   "id": "ur-jeans",
+   "img": "ur-jeans",
+   "cat": "clothing",
+   "sub": "bottoms",
+   "shape": "jeans",
+   "brand": "Urban Revivo",
+   "name": "High waist jeans",
+   "color": "#1b1e2c",
+   "fabric": "Denim",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work"
+   ],
+   "warm": 2,
+   "price": 0,
+   "notes": "Listed on ASOS",
+   "shade": "Dark indigo",
+   "size": "",
+   "todo": "Size and price to add"
+  },
+  {
+   "id": "doffsept-bomber",
+   "img": "doffsept-bomber",
+   "cat": "clothing",
+   "sub": "outerwear",
+   "shape": "funnel",
+   "brand": "doffsept",
+   "name": "Faux Leather Cropped Bomber",
+   "color": "#3a241d",
+   "fabric": "Faux leather",
+   "seasons": [
+    "spring",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "party"
+   ],
+   "warm": 2,
+   "price": 0,
+   "notes": "",
+   "shade": "Dark brown",
+   "size": "",
+   "todo": "Size and price to add"
+  },
+  {
+   "id": "pandora-band",
+   "img": "pandora-band",
+   "cat": "accessories",
+   "sub": "jewelry",
+   "shape": "earrings",
+   "brand": "Pandora",
+   "name": "Sparkling band ring",
+   "color": "#d8dadd",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "Silver",
+   "size": "",
+   "todo": "Exact name, size and price to add"
+  },
+  {
+   "id": "pandora-split",
+   "img": "pandora-split",
+   "cat": "accessories",
+   "sub": "jewelry",
+   "shape": "earrings",
+   "brand": "Pandora",
+   "name": "Split Solitaire Ring",
+   "color": "#d8dadd",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "Silver",
+   "size": "",
+   "todo": "Size and price to add"
+  },
+  {
+   "id": "boneless-gothic",
+   "img": "boneless-gothic",
+   "cat": "clothing",
+   "sub": "tops",
+   "shape": "tee",
+   "brand": "BONELESS",
+   "name": "Gothic B print T-shirt 水墨哥特B",
+   "color": "#56111b",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Listed at ¥129",
+   "shade": "Dark red",
+   "size": "",
+   "todo": "Size to add",
+   "via": "Taobao"
+  },
+  {
+   "id": "boneless-signature",
+   "img": "boneless-signature",
+   "cat": "clothing",
+   "sub": "tops",
+   "shape": "tee",
+   "brand": "BONELESS",
+   "name": "Script logo T-shirt 草写LOGO",
+   "color": "#1f1f20",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Listed at ¥119",
+   "shade": "Black",
+   "size": "",
+   "todo": "Size to add",
+   "via": "Taobao"
+  },
+  {
+   "id": "boneless-washed",
+   "img": "boneless-washed",
+   "cat": "clothing",
+   "sub": "tops",
+   "shape": "tee",
+   "brand": "BONELESS",
+   "name": "Firm belief washed T-shirt",
+   "color": "#262625",
+   "fabric": "Cotton",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Listed at ¥149",
+   "shade": "Black, faded",
+   "size": "",
+   "todo": "Size to add",
+   "via": "Taobao"
+  },
+  {
+   "id": "tb-vintage-flares",
+   "img": "tb-vintage-flares",
+   "cat": "clothing",
+   "sub": "bottoms",
+   "shape": "jeans",
+   "brand": "",
+   "name": "Vintage high waist flare jeans, frayed hem 马蹄裤",
+   "color": "#3a4653",
+   "fabric": "Denim",
+   "seasons": [
+    "spring",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 2,
+   "price": 0,
+   "notes": "Listed from ¥98.98",
+   "shade": "Vintage blue 复古蓝",
+   "size": "",
+   "todo": "Shop, size and length to add",
+   "via": "Taobao"
+  },
+  {
+   "id": "tb-ice-pants",
+   "img": "tb-ice-pants",
+   "cat": "clothing",
+   "sub": "bottoms",
+   "shape": "trousers",
+   "brand": "",
+   "name": "Ice silk straight wide leg pants 冰丝裤",
+   "color": "#1c1d20",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "occ": [
+    "everyday",
+    "work"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Listed at ¥138.90",
+   "shade": "Black",
+   "size": "",
+   "todo": "Shop, size and length to add",
+   "via": "Taobao"
+  },
+  {
+   "id": "tb-yoga-flares",
+   "img": "tb-yoga-flares",
+   "cat": "clothing",
+   "sub": "bottoms",
+   "shape": "trousers",
+   "brand": "",
+   "name": "Fleece lined flare yoga pants 微喇鲨鱼裤",
+   "color": "#17161a",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 3,
+   "price": 0,
+   "notes": "Listed from ¥33.90",
+   "shade": "Black",
+   "size": "",
+   "todo": "Shop, size, length and lining to confirm",
+   "via": "Taobao"
+  },
+  {
+   "id": "tb-mockneck",
+   "img": "tb-mockneck",
+   "cat": "clothing",
+   "sub": "knits",
+   "shape": "turtle",
+   "brand": "罗卡劳拉",
+   "name": "Ribbed mock neck base layer 打底衫",
+   "color": "#efece5",
+   "fabric": "",
+   "seasons": [
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work"
+   ],
+   "warm": 2,
+   "price": 0,
+   "notes": "Paid ¥50.33",
+   "shade": "White",
+   "size": "M",
+   "via": "Taobao"
+  },
+  {
+   "id": "tb-denim-shorts",
+   "img": "tb-denim-shorts",
+   "cat": "clothing",
+   "sub": "bottoms",
+   "shape": "trousers",
+   "brand": "记忆花园",
+   "name": "High waist denim shorts, rolled hem",
+   "color": "#3a3a40",
+   "fabric": "Denim",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Paid ¥58.11, adjustable waist",
+   "shade": "Black grey 黑灰色",
+   "size": "S",
+   "via": "Taobao"
+  },
+  {
+   "id": "tb-cap",
+   "img": "tb-cap",
+   "cat": "accessories",
+   "sub": "hats",
+   "shape": "hat",
+   "brand": "依衫舞芭",
+   "name": "HEART embroidered cap",
+   "color": "#21513f",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Paid ¥19.80",
+   "shade": "Green",
+   "size": "Adjustable, 54 to 59 cm",
+   "via": "Taobao"
+  },
+  {
+   "id": "tb-tote",
+   "img": "tb-tote",
+   "cat": "bags",
+   "sub": "totes",
+   "shape": "tote",
+   "brand": "小亿家原创女包",
+   "name": "Large campus tote 学院风托特包",
+   "color": "#d6cec4",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Paid ¥29.90",
+   "shade": "Off white 米白色",
+   "size": "",
+   "via": "Taobao"
+  },
+  {
+   "id": "zara",
+   "img": "zara",
+   "cat": "bags",
+   "sub": "evening",
+   "shape": "clutch",
+   "brand": "ZARA",
+   "name": "Cloud bag, small 云朵包",
+   "color": "#ddd8d0",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Paid ¥109.77, from the shop ZARA女包正品折扣",
+   "shade": "Off white 米白色",
+   "size": "Small",
+   "via": "Taobao"
+  },
+  {
+   "id": "belle",
+   "img": "belle",
+   "cat": "shoes",
+   "sub": "sandals",
+   "shape": "sandal",
+   "brand": "Belle 百丽",
+   "name": "Crossover platform slides",
+   "color": "#dcd6c8",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "occ": [
+    "everyday",
+    "work"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Paid ¥216.92, from the shop 百丽专柜正品折扣店",
+   "shade": "Off white 米白",
+   "size": "39",
+   "via": "Taobao"
+  },
+  {
+   "id": "tb-slides",
+   "img": "tb-slides",
+   "cat": "shoes",
+   "sub": "sandals",
+   "shape": "sandal",
+   "brand": "LV XIAO JIE",
+   "name": "Ruched platform slides",
+   "color": "#e6dfd0",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Listed from ¥50.30",
+   "shade": "Cream 米色",
+   "size": "",
+   "todo": "Size to add",
+   "via": "Taobao"
+  },
+  {
+   "id": "nerdy-puffer",
+   "img": "nerdy-puffer",
+   "cat": "clothing",
+   "sub": "outerwear",
+   "shape": "puffer",
+   "brand": "NERDY",
+   "name": "Cropped puffer jacket, high collar",
+   "color": "#e6e0d6",
+   "fabric": "",
+   "seasons": [
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 4,
+   "price": 0,
+   "notes": "",
+   "shade": "Cream white",
+   "size": "S"
+  },
+  {
+   "id": "california-cap",
+   "img": "california-cap",
+   "cat": "accessories",
+   "sub": "hats",
+   "shape": "hat",
+   "brand": "",
+   "name": "California Golden Bears cap",
+   "color": "#e9e4dc",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "Cream, brown brim",
+   "size": "",
+   "todo": "Brand to add"
+  },
+  {
+   "id": "xn-red-hoops",
+   "img": "xn-red-hoops",
+   "cat": "accessories",
+   "sub": "jewelry",
+   "shape": "earrings",
+   "brand": "巷南 Xiangnan",
+   "name": "Red enamel hoop earrings",
+   "color": "#8a1a1a",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Listed at ¥26.20, 999 silver posts",
+   "shade": "Red and gold",
+   "size": "",
+   "via": "Taobao"
+  },
+  {
+   "id": "diptyque-ilio",
+   "img": "diptyque-ilio",
+   "cat": "perfume",
+   "sub": "fresh",
+   "shape": "round",
+   "brand": "Diptyque",
+   "name": "Ilio",
+   "color": "#e8b06a",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "",
+   "size": "",
+   "todo": "Confirm if it is the hair mist or the eau de toilette"
+  },
+  {
+   "id": "kitiri",
+   "img": "kitiri",
+   "cat": "perfume",
+   "sub": "floral",
+   "shape": "round",
+   "brand": "KITIRI",
+   "name": "Perfume, mailbox label",
+   "color": "#ddd6cc",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Label reads parfumer ta mémoire aujourd'hui",
+   "shade": "",
+   "size": "",
+   "todo": "Name and scent to add"
+  },
+  {
+   "id": "abh-brow",
+   "img": "abh-brow",
+   "cat": "makeup",
+   "sub": "eyes",
+   "shape": "pencil",
+   "brand": "Anastasia Beverly Hills",
+   "name": "Brow pencil with spoolie",
+   "color": "#5b4636",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "",
+   "shade": "",
+   "size": "",
+   "todo": "Shade and exact name to add"
+  },
+  {
+   "id": "tb-white-dress",
+   "img": "tb-white-dress",
+   "cat": "clothing",
+   "sub": "dresses",
+   "shape": "slip",
+   "brand": "从一时刻",
+   "name": "Draped cami midi dress 塞壬",
+   "color": "#eeebe4",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall"
+   ],
+   "occ": [
+    "everyday",
+    "party",
+    "formal"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Listed at ¥341",
+   "shade": "White",
+   "size": "",
+   "todo": "Size to add",
+   "via": "Taobao"
+  },
+  {
+   "id": "tb-navy-shorts",
+   "img": "tb-navy-shorts",
+   "cat": "clothing",
+   "sub": "bottoms",
+   "shape": "trousers",
+   "brand": "熙慕狐",
+   "name": "High waist denim shorts, rolled hem",
+   "color": "#1f2740",
+   "fabric": "Denim",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Paid ¥39.89, style 939",
+   "shade": "Dark blue 深蓝色",
+   "size": "26",
+   "via": "Taobao"
+  },
+  {
+   "id": "tb-swim",
+   "img": "tb-swim",
+   "cat": "clothing",
+   "sub": "swim",
+   "shape": "swim",
+   "brand": "奥思鸟",
+   "name": "Two piece swim set, raglan top and skirt",
+   "color": "#1b1b1e",
+   "fabric": "",
+   "seasons": [
+    "summer"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Paid ¥77.78",
+   "shade": "Black and white",
+   "size": "M",
+   "via": "Taobao"
+  },
+  {
+   "id": "tb-color-clips",
+   "img": "tb-color-clips",
+   "cat": "accessories",
+   "sub": "hair_acc",
+   "shape": "clips",
+   "brand": "歌卡茵",
+   "name": "Bar hair clips, set of 10",
+   "color": "#c98f86",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Paid ¥9.61",
+   "shade": "Mixed colors 彩色组合",
+   "size": "",
+   "via": "Taobao"
+  },
+  {
+   "id": "tb-pearl-clips",
+   "img": "tb-pearl-clips",
+   "cat": "accessories",
+   "sub": "hair_acc",
+   "shape": "clips",
+   "brand": "易妆",
+   "name": "Pearl hair clips, 6 piece set 初阳",
+   "color": "#e9e2d6",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "party"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Paid ¥15.60 for 2 sets",
+   "shade": "Pearl and gold",
+   "size": "",
+   "via": "Taobao"
+  },
+  {
+   "id": "tb-canvas-tote",
+   "img": "tb-canvas-tote",
+   "cat": "bags",
+   "sub": "totes",
+   "shape": "tote",
+   "brand": "合肥雨凡箱包",
+   "name": "Canvas tote, おいしい bottles print",
+   "color": "#1c1c1e",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Paid ¥30.41",
+   "shade": "Black 黑色组合瓶",
+   "size": "",
+   "via": "Taobao"
+  },
+  {
+   "id": "tb-bucket",
+   "img": "tb-bucket",
+   "cat": "bags",
+   "sub": "shoulder",
+   "shape": "shoulder",
+   "brand": "飞姐手造",
+   "name": "Handmade leather bucket bag 水桶包",
+   "color": "#7a3d24",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "party"
+   ],
+   "warm": 0,
+   "price": 0,
+   "notes": "Paid ¥118, came as a DIY kit",
+   "shade": "Dark brown 深棕色",
+   "size": "",
+   "via": "Taobao"
+  },
+  {
+   "id": "shein-buckle-bag",
+   "img": "shein-buckle-bag",
+   "cat": "bags",
+   "sub": "shoulder",
+   "shape": "shoulder",
+   "brand": "",
+   "name": "Belt buckle shoulder bag",
+   "color": "#3a2620",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work"
+   ],
+   "warm": 0,
+   "price": 8.06,
+   "notes": "",
+   "shade": "Dark brown",
+   "size": "",
+   "todo": "Confirm the color",
+   "via": "SHEIN"
+  },
+  {
+   "id": "shein-hobo",
+   "img": "shein-hobo",
+   "cat": "bags",
+   "sub": "shoulder",
+   "shape": "shoulder",
+   "brand": "",
+   "name": "Snap button hobo bag",
+   "color": "#1a1a1b",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work"
+   ],
+   "warm": 0,
+   "price": 11.55,
+   "notes": "",
+   "shade": "Black",
+   "size": "",
+   "via": "SHEIN"
+  },
+  {
+   "id": "shein-lace-top",
+   "img": "shein-lace-top",
+   "cat": "clothing",
+   "sub": "tops",
+   "shape": "corset",
+   "brand": "Skyraze",
+   "name": "Cold shoulder lace top, ruffled hem",
+   "color": "#f1efec",
+   "fabric": "Lace",
+   "seasons": [
+    "spring",
+    "summer"
+   ],
+   "occ": [
+    "everyday",
+    "party"
+   ],
+   "warm": 0,
+   "price": 14.2,
+   "notes": "",
+   "shade": "White",
+   "size": "",
+   "todo": "Size to add",
+   "via": "SHEIN"
+  },
+  {
+   "id": "shein-ruffle-skirt",
+   "img": "shein-ruffle-skirt",
+   "cat": "clothing",
+   "sub": "bottoms",
+   "shape": "skirt",
+   "brand": "Top Dazzle",
+   "name": "High waist asymmetrical ruffle skirt",
+   "color": "#19191a",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall"
+   ],
+   "occ": [
+    "everyday",
+    "party"
+   ],
+   "warm": 0,
+   "price": 11.26,
+   "notes": "",
+   "shade": "Black",
+   "size": "",
+   "todo": "Size to add",
+   "via": "SHEIN"
+  },
+  {
+   "id": "shein-star-earrings",
+   "img": "shein-star-earrings",
+   "cat": "accessories",
+   "sub": "jewelry",
+   "shape": "earrings",
+   "brand": "",
+   "name": "Star chain tassel earrings",
+   "color": "#c9cbd0",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "party"
+   ],
+   "warm": 0,
+   "price": 1.67,
+   "notes": "",
+   "shade": "Silver",
+   "size": "",
+   "via": "SHEIN"
+  },
+  {
+   "id": "shein-belts",
+   "img": "shein-belts",
+   "cat": "accessories",
+   "sub": "belts",
+   "shape": "belt",
+   "brand": "",
+   "name": "Thin gold buckle belts",
+   "color": "#4a332b",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday",
+    "work"
+   ],
+   "warm": 0,
+   "price": 2.55,
+   "notes": "",
+   "shade": "Brown and black",
+   "size": "One size",
+   "todo": "Confirm you have both colors",
+   "via": "SHEIN"
+  },
+  {
+   "id": "converse-chuck70",
+   "img": "converse-chuck70",
+   "cat": "shoes",
+   "sub": "sneakers",
+   "shape": "sneaker",
+   "brand": "Converse",
+   "name": "Chuck 70 High Scripted Signature Print",
+   "color": "#f2f1ec",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 1,
+   "price": 59.99,
+   "notes": "Style 167696C, seller SOLECOOLUSA",
+   "shade": "White Egret",
+   "size": "",
+   "todo": "Confirm the size, listing showed US 3.5"
+  },
+  {
+   "id": "mlb-sneaker-gray",
+   "img": "mlb-sneaker-gray",
+   "cat": "shoes",
+   "sub": "sneakers",
+   "shape": "sneaker",
+   "brand": "MLB Korea",
+   "name": "New York Yankees monogram low top chunky sneakers",
+   "color": "#cfccc4",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 1,
+   "price": 0,
+   "notes": "Listed at ¥769",
+   "shade": "Gray 灰色",
+   "size": "",
+   "todo": "Size to add",
+   "via": "Taobao"
+  },
+  {
+   "id": "mlb-sneaker-navy",
+   "img": "mlb-sneaker-navy",
+   "cat": "shoes",
+   "sub": "sneakers",
+   "shape": "sneaker",
+   "brand": "MLB Korea",
+   "name": "New York Yankees monogram low top chunky sneakers",
+   "color": "#3b4556",
+   "fabric": "",
+   "seasons": [
+    "spring",
+    "summer",
+    "fall",
+    "winter"
+   ],
+   "occ": [
+    "everyday"
+   ],
+   "warm": 1,
+   "price": 0,
+   "notes": "Listed at ¥769",
+   "shade": "Navy",
+   "size": "",
+   "todo": "Confirm you have both colors, and the size",
+   "via": "Taobao"
+  }
+ ],
+ "dims": {
+  "abh-brow": [
+   50,
+   800,
+   186
+  ],
+  "adidas-denim": [
+   470,
+   744
+  ],
+  "af1": [
+   352,
+   162,
+   88
+  ],
+  "alo-sway": [
+   330,
+   920
+  ],
+  "aritzia-tennis": [
+   310,
+   366
+  ],
+  "ariul-wipes": [
+   602,
+   432,
+   84
+  ],
+  "armani-216": [
+   275,
+   800,
+   172
+  ],
+  "armani-balm": [
+   392,
+   800,
+   168
+  ],
+  "babyfoot": [
+   545,
+   800,
+   176
+  ],
+  "banmu-wash": [
+   210,
+   603,
+   220
+  ],
+  "belle": [
+   693,
+   343,
+   88
+  ],
+  "benefit-brow": [
+   147,
+   800,
+   180
+  ],
+  "bifesta": [
+   201,
+   601,
+   180
+  ],
+  "biore": [
+   327,
+   740,
+   180
+  ],
+  "boj": [
+   194,
+   515,
+   178
+  ],
+  "boneless-gothic": [
+   500,
+   459
+  ],
+  "boneless-signature": [
+   440,
+   587
+  ],
+  "boneless-washed": [
+   415,
+   591
+  ],
+  "bozeman": [
+   288,
+   530,
+   262
+  ],
+  "burberry-scarf": [
+   330,
+   513
+  ],
+  "bvlgari": [
+   539,
+   800,
+   170
+  ],
+  "cal-cap": [
+   800,
+   648,
+   112
+  ],
+  "california-cap": [
+   485,
+   800,
+   150
+  ],
+  "caliray": [
+   306,
+   800,
+   172
+  ],
+  "centella": [
+   159,
+   457,
+   172
+  ],
+  "chacott": [
+   705,
+   800,
+   128
+  ],
+  "cider-cable": [
+   520,
+   609
+  ],
+  "cider-cloak": [
+   450,
+   463
+  ],
+  "cider-stripe": [
+   370,
+   474
+  ],
+  "converse": [
+   446,
+   185,
+   78
+  ],
+  "converse-chuck70": [
+   763,
+   505,
+   136
+  ],
+  "ct-bronze": [
+   694,
+   350,
+   92
+  ],
+  "ct-dreams": [
+   528,
+   800,
+   176
+  ],
+  "ct-powder": [
+   770,
+   800,
+   132
+  ],
+  "dear-dahlia": [
+   83,
+   322,
+   176
+  ],
+  "dior": [
+   306,
+   456,
+   170
+  ],
+  "diptyque-ilio": [
+   479,
+   800,
+   176
+  ],
+  "docs": [
+   332,
+   293,
+   164
+  ],
+  "doffsept-bomber": [
+   480,
+   746
+  ],
+  "dove-scrub": [
+   600,
+   476,
+   104
+  ],
+  "fenty-amber": [
+   251,
+   800,
+   166
+  ],
+  "fenty-diamond": [
+   574,
+   505,
+   116
+  ],
+  "flare-long": [
+   300,
+   1007
+  ],
+  "fog-sweat": [
+   540,
+   681
+  ],
+  "fragonard": [
+   269,
+   800,
+   178
+  ],
+  "girlcult": [
+   110,
+   467,
+   150
+  ],
+  "givenchy-11": [
+   308,
+   800,
+   158
+  ],
+  "heroine-liner": [
+   130,
+   602,
+   176
+  ],
+  "holika-cinnamon": [
+   402,
+   480,
+   84
+  ],
+  "ins-zip": [
+   500,
+   630
+  ],
+  "intoyou-c01": [
+   89,
+   323,
+   128
+  ],
+  "intoyou-w04": [
+   110,
+   689,
+   150
+  ],
+  "jadore": [
+   276,
+   800,
+   150
+  ],
+  "jm-honeysuckle": [
+   263,
+   800,
+   122
+  ],
+  "jm-magnolia": [
+   191,
+   800,
+   166
+  ],
+  "jomalone": [
+   263,
+   800,
+   122
+  ],
+  "joocyee-c33": [
+   239,
+   270,
+   120
+  ],
+  "joocyee-m302": [
+   516,
+   545,
+   108
+  ],
+  "judydoll-all": [
+   753,
+   747,
+   112
+  ],
+  "kitiri": [
+   377,
+   800,
+   166
+  ],
+  "laneige-cream": [
+   407,
+   800,
+   192
+  ],
+  "laneige-cushion": [
+   729,
+   800,
+   120
+  ],
+  "laneige-powder": [
+   653,
+   494,
+   112
+  ],
+  "lilybyred": [
+   445,
+   800,
+   138
+  ],
+  "lilyeve-ampoule": [
+   300,
+   600,
+   180
+  ],
+  "lilyeve-shampoo": [
+   194,
+   492,
+   220
+  ],
+  "lulu-jacket": [
+   430,
+   674
+  ],
+  "lulu-navy": [
+   400,
+   917
+  ],
+  "mac-fix": [
+   272,
+   689,
+   150
+  ],
+  "mac-omega": [
+   582,
+   701,
+   104
+  ],
+  "mac-solstice": [
+   745,
+   506,
+   88
+  ],
+  "mascara-jp": [
+   122,
+   800,
+   180
+  ],
+  "mascara-judydoll": [
+   161,
+   610,
+   178
+  ],
+  "mascara-lilac": [
+   104,
+   319,
+   176
+  ],
+  "mediheal": [
+   296,
+   599,
+   160
+  ],
+  "menokin": [
+   196,
+   602,
+   176
+  ],
+  "mlb-beanie": [
+   800,
+   668,
+   138
+  ],
+  "mlb-sneaker-gray": [
+   800,
+   498,
+   104
+  ],
+  "mlb-sneaker-navy": [
+   800,
+   410,
+   92
+  ],
+  "mlb-tee": [
+   430,
+   471
+  ],
+  "moose-jacket": [
+   560,
+   679
+  ],
+  "mrwish-feather": [
+   598,
+   556,
+   112
+  ],
+  "mrwish-moon": [
+   600,
+   573,
+   112
+  ],
+  "mufe-y225": [
+   249,
+   800,
+   172
+  ],
+  "n-ball": [
+   270,
+   718
+  ],
+  "n-belt": [
+   500,
+   157
+  ],
+  "n-beret": [
+   801,
+   307
+  ],
+  "n-blazer": [
+   224,
+   451
+  ],
+  "n-blouse": [
+   264,
+   419
+  ],
+  "n-boot": [
+   281,
+   448
+  ],
+  "n-bow": [
+   292,
+   452
+  ],
+  "n-bubble": [
+   186,
+   480
+  ],
+  "n-cardigan": [
+   216,
+   392
+  ],
+  "n-clips": [
+   500,
+   172
+  ],
+  "n-clutch": [
+   755,
+   410
+  ],
+  "n-coat": [
+   222,
+   688
+  ],
+  "n-compact": [
+   383,
+   483
+  ],
+  "n-corset": [
+   160,
+   372
+  ],
+  "n-dropper": [
+   162,
+   466
+  ],
+  "n-duo": [
+   492,
+   335
+  ],
+  "n-earrings": [
+   664,
+   323
+  ],
+  "n-flacon": [
+   325,
+   450
+  ],
+  "n-flat": [
+   841,
+   287
+  ],
+  "n-foundation": [
+   172,
+   462
+  ],
+  "n-funnel": [
+   306,
+   399
+  ],
+  "n-gloss": [
+   81,
+   461
+  ],
+  "n-gown": [
+   166,
+   739
+  ],
+  "n-hat": [
+   874,
+   305
+  ],
+  "n-heel": [
+   475,
+   422
+  ],
+  "n-hoodie": [
+   234,
+   411
+  ],
+  "n-jar": [
+   452,
+   337
+  ],
+  "n-jeans": [
+   172,
+   697
+  ],
+  "n-jersey": [
+   236,
+   366
+  ],
+  "n-lipstick": [
+   236,
+   440
+  ],
+  "n-loafer": [
+   699,
+   305
+  ],
+  "n-loose": [
+   490,
+   352
+  ],
+  "n-mascara": [
+   73,
+   462
+  ],
+  "n-necklace": [
+   320,
+   427
+  ],
+  "n-pads": [
+   516,
+   361
+  ],
+  "n-palette": [
+   559,
+   358
+  ],
+  "n-pearls": [
+   386,
+   428
+  ],
+  "n-pencil": [
+   181,
+   448
+  ],
+  "n-pleat": [
+   216,
+   327
+  ],
+  "n-polish": [
+   214,
+   457
+  ],
+  "n-polo": [
+   222,
+   292
+  ],
+  "n-portrait": [
+   204,
+   743
+  ],
+  "n-pressed": [
+   412,
+   412
+  ],
+  "n-puffer": [
+   326,
+   430
+  ],
+  "n-quad": [
+   350,
+   415
+  ],
+  "n-ribbed": [
+   202,
+   386
+  ],
+  "n-round": [
+   331,
+   447
+  ],
+  "n-sandal": [
+   519,
+   410
+  ],
+  "n-scarf": [
+   160,
+   550
+  ],
+  "n-shirt": [
+   218,
+   414
+  ],
+  "n-shoulder": [
+   348,
+   445
+  ],
+  "n-six": [
+   500,
+   415
+  ],
+  "n-skirt": [
+   198,
+   594
+  ],
+  "n-slingback": [
+   572,
+   389
+  ],
+  "n-slip": [
+   160,
+   633
+  ],
+  "n-sneaker": [
+   723,
+   381
+  ],
+  "n-spray": [
+   159,
+   459
+  ],
+  "n-square": [
+   202,
+   395
+  ],
+  "n-stick": [
+   238,
+   453
+  ],
+  "n-sunnies": [
+   821,
+   332
+  ],
+  "n-sweater": [
+   214,
+   393
+  ],
+  "n-swim": [
+   300,
+   430
+  ],
+  "n-tall": [
+   141,
+   459
+  ],
+  "n-tank": [
+   160,
+   370
+  ],
+  "n-tee": [
+   252,
+   388
+  ],
+  "n-tote": [
+   360,
+   448
+  ],
+  "n-trench": [
+   228,
+   684
+  ],
+  "n-trio": [
+   704,
+   335
+  ],
+  "n-trousers": [
+   170,
+   710
+  ],
+  "n-tube": [
+   186,
+   468
+  ],
+  "n-turtle": [
+   214,
+   393
+  ],
+  "n-vest": [
+   166,
+   309
+  ],
+  "n-wrap": [
+   236,
+   632
+  ],
+  "nars-duo-1": [
+   720,
+   592,
+   98
+  ],
+  "nars-narsissist": [
+   525,
+   548,
+   168
+  ],
+  "nars-powder": [
+   800,
+   676,
+   118
+  ],
+  "natasha-dream": [
+   800,
+   279,
+   72
+  ],
+  "nerdy-puffer": [
+   520,
+   747
+  ],
+  "nico-black": [
+   330,
+   1038
+  ],
+  "nico-light": [
+   310,
+   952
+  ],
+  "numbuzin": [
+   643,
+   679,
+   112
+  ],
+  "oak-funnel": [
+   480,
+   689
+  ],
+  "oak-hoodie": [
+   470,
+   662
+  ],
+  "oak-jersey": [
+   520,
+   488
+  ],
+  "oak-polo": [
+   332,
+   438
+  ],
+  "oak-ribbed": [
+   540,
+   492
+  ],
+  "oak-skirt": [
+   330,
+   494
+  ],
+  "oak-square": [
+   355,
+   581
+  ],
+  "oak-suitvest": [
+   310,
+   558
+  ],
+  "oak-vest": [
+   335,
+   433
+  ],
+  "ooo-contour": [
+   163,
+   800,
+   186
+  ],
+  "ouai-dry": [
+   249,
+   800,
+   190
+  ],
+  "ouai-hand": [
+   354,
+   791,
+   206
+  ],
+  "pandora-band": [
+   174,
+   400,
+   62
+  ],
+  "pandora-split": [
+   202,
+   395,
+   62
+  ],
+  "paula-body": [
+   343,
+   800,
+   200
+  ],
+  "paula-liquid": [
+   247,
+   800,
+   180
+  ],
+  "penhaligon": [
+   233,
+   612,
+   206
+  ],
+  "polo-cardigan": [
+   400,
+   636
+  ],
+  "pt-matte": [
+   548,
+   800,
+   176
+  ],
+  "pt-winter": [
+   547,
+   800,
+   168
+  ],
+  "rare-neutral": [
+   788,
+   800,
+   122
+  ],
+  "rhode-tanline": [
+   465,
+   800,
+   122
+  ],
+  "rhode-toast": [
+   152,
+   695,
+   158
+  ],
+  "romand-pear": [
+   366,
+   659,
+   154
+  ],
+  "saie-spray": [
+   187,
+   693,
+   182
+  ],
+  "shein-belts": [
+   800,
+   476,
+   104
+  ],
+  "shein-buckle-bag": [
+   581,
+   800,
+   190
+  ],
+  "shein-hobo": [
+   501,
+   800,
+   250
+  ],
+  "shein-lace-top": [
+   420,
+   701
+  ],
+  "shein-ruffle-skirt": [
+   300,
+   741
+  ],
+  "shein-star-earrings": [
+   479,
+   729,
+   120
+  ],
+  "spes-dry": [
+   119,
+   483,
+   196
+  ],
+  "tamburins": [
+   327,
+   575,
+   190
+  ],
+  "taozuo-hand": [
+   544,
+   380,
+   122
+  ],
+  "tb-bucket": [
+   518,
+   800,
+   226
+  ],
+  "tb-canvas-tote": [
+   453,
+   800,
+   264
+  ],
+  "tb-cap": [
+   397,
+   425,
+   112
+  ],
+  "tb-color-clips": [
+   563,
+   800,
+   128
+  ],
+  "tb-denim-shorts": [
+   270,
+   329
+  ],
+  "tb-ice-pants": [
+   270,
+   1015
+  ],
+  "tb-mockneck": [
+   420,
+   467
+  ],
+  "tb-navy-shorts": [
+   290,
+   320
+  ],
+  "tb-pearl-clips": [
+   488,
+   800,
+   128
+  ],
+  "tb-slides": [
+   800,
+   487,
+   112
+  ],
+  "tb-swim": [
+   330,
+   581
+  ],
+  "tb-tote": [
+   475,
+   800,
+   250
+  ],
+  "tb-vintage-flares": [
+   330,
+   1089
+  ],
+  "tb-white-dress": [
+   300,
+   930
+  ],
+  "tb-yoga-flares": [
+   270,
+   998
+  ],
+  "tcfs-01": [
+   549,
+   583,
+   122
+  ],
+  "tcfs-09": [
+   1026,
+   488
+  ],
+  "tf-leopard": [
+   301,
+   489,
+   150
+  ],
+  "timage": [
+   334,
+   326,
+   112
+  ],
+  "timage-primer": [
+   64,
+   253,
+   172
+  ],
+  "tn-hoodie": [
+   560,
+   515
+  ],
+  "toofaced": [
+   732,
+   800,
+   128
+  ],
+  "torriden-foam": [
+   214,
+   605,
+   186
+  ],
+  "torriden-lip": [
+   181,
+   597,
+   140
+  ],
+  "torriden-pads": [
+   583,
+   558,
+   116
+  ],
+  "torriden-serum": [
+   295,
+   774,
+   176
+  ],
+  "tower-gloss": [
+   157,
+   800,
+   160
+  ],
+  "tower-spray": [
+   217,
+   773,
+   168
+  ],
+  "uniqlo-blouse": [
+   430,
+   530
+  ],
+  "uniqlo-f1": [
+   380,
+   433
+  ],
+  "uniqlo-heattech": [
+   400,
+   599
+  ],
+  "uniqlo-skort": [
+   310,
+   392
+  ],
+  "ur-dress": [
+   330,
+   810
+  ],
+  "ur-jeans": [
+   370,
+   686
+  ],
+  "ur-moto": [
+   440,
+   605
+  ],
+  "ur-shirt": [
+   420,
+   519
+  ],
+  "ur-shorts": [
+   280,
+   339
+  ],
+  "xn-chain": [
+   557,
+   800,
+   120
+  ],
+  "xn-red-hoops": [
+   701,
+   800,
+   86
+  ],
+  "xn-ring": [
+   351,
+   152,
+   56
+  ],
+  "zara": [
+   672,
+   298,
+   104
+  ],
+  "znzw-cargo": [
+   380,
+   987
+  ]
+ }
+}
