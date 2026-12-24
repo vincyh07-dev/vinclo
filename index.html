@@ -56,7 +56,7 @@
 </section>
 <section id="v-stats" class="pad pg" hidden><h1>Stats</h1><div id="stats"></div></section>
 </main>
-<footer class="pad"><span id="foot"></span><div class="words" id="files"><button id="x-out">Export</button><button id="x-in">Import</button><input id="x-file" type="file" accept="application/json,.json" hidden></div><div id="themes" class="words" aria-label="Color theme"></div></footer>
+<footer class="pad"><span id="foot"></span><div class="words" id="files"><button id="x-sync">Sync</button><button id="x-out">Export</button><button id="x-in">Import</button><input id="x-file" type="file" accept="application/json,.json" hidden></div><div id="themes" class="words" aria-label="Color theme"></div></footer>
 <dialog id="d-filter" class="sheet" aria-label="Filter"><div class="ehead"><h2>Filter</h2><button class="x" data-close aria-label="Close">×</button></div><input id="f-q" type="search" placeholder="Search name, brand, shade, notes" aria-label="Search"><div id="fbody"></div><div class="btns fb"><button class="pill solid" data-close id="f-show"></button><button class="pill" id="f-clear">Clear all</button></div></dialog>
 <dialog id="d-item" class="full" aria-label="Item"></dialog>
 <dialog id="d-pick" aria-label="Choose a piece"></dialog>
@@ -86,6 +86,7 @@
  </div></div>
  <div class="btns"><button class="pill solid" id="e-save">Save piece</button></div>
 </form></dialog>
+<dialog id="d-sync" aria-labelledby="sync-t"><div class="ehead"><h2 id="sync-t">Sync</h2><button class="x" data-close aria-label="Close">×</button></div><div id="syncbody"></div></dialog>
 <dialog id="d-gone" aria-labelledby="gone-t"><div class="ehead"><h2 id="gone-t">Removed pieces</h2><button class="x" data-close aria-label="Close">×</button></div><p class="note" id="gonemsg" role="status"></p><div id="gonebody"></div></dialog>
 <div id="pickbar" role="group" aria-label="Selected pieces" hidden><span id="pickn" role="status"></span><button class="pill solid" id="pickrm">Remove</button></div>
 <div id="toast" role="status" hidden></div>

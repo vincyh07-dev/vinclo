@@ -9,7 +9,7 @@ let cat='',sub='',q='';
 const saved={items:new Map(),looks:new Map(),trips:new Map(),bags:new Map(),prefs:new Map()};let loaded=false;const calm=matchMedia('(prefers-reduced-motion:reduce)');
 
 /* ---------- storage: photos in IndexedDB, everything else in localStorage ---------- */
-const keepAll=k=>keep(k,[...saved[k].values()]);
+const keepAll=k=>{const ok=keep(k,[...saved[k].values()]);if(skey){keep('syncbase',sbase);nudge()}return ok};
 let shelf=null;const urls=new Map(); // photo id -> object URL
 const ask=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const photos=mode=>shelf.transaction('photos',mode).objectStore('photos');
@@ -97,9 +97,62 @@ function localLoad(){for(const k in saved)for(const o of load(k,[]))saved[k].set
   keep('known',[...new Set([...known,...MINE])]);keep('seeded',true)}
 function put(k,o){saved[k].set(o.id,o);keepAll(k);render()}
 function del(k,id){saved[k].delete(id);keepAll(k);render()}
-async function connect(){localLoad();await openPhotos();loaded=true;render();if(notice)/back in/.test(notice)?toast(notice):toast(notice,'Show',openGone,9000);
+async function connect(){localLoad();await openPhotos();loaded=true;render();syncNow();if(notice)/back in/.test(notice)?toast(notice):toast(notice,'Show',openGone,9000);
   // a photo no piece uses any more is cleared out on the next visit
   if(shelf){const used=new Set([...saved.items.values()].map(i=>i.photo));for(const id of urls.keys())if(!used.has('idb:'+id)){photos('readwrite').delete(id);URL.revokeObjectURL(urls.get(id));urls.delete(id)}}}
+
+/* ---------- sync: one private file on my GitHub that every computer reads and writes ---------- */
+// base remembers what this browser and the file last agreed on, so a change or a removal on either side is told apart from a piece the other never had.
+const SYNC={api:'https://api.github.com/repos/vincyh07-dev/vinclo-data/contents/',site:'https://vincyh07-dev.github.io/vinclo/',file:'closet.json'};
+let skey=load('synckey',''),sbase=load('syncbase',null),syncT=0,syncing=false,syncAgain=false,syncMsg='',syncBad=false,syncAt=0;
+const nudge=(ms=2000)=>{if(!skey)return;clearTimeout(syncT);syncT=setTimeout(syncNow,ms)};
+const stamp=s=>{s=JSON.stringify(s);let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}return(a>>>0).toString(36)+(b>>>0).toString(36)};
+const to64=async b=>(await asData(b)).split(',')[1]||'',textOf=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const gh=(path,o={},raw)=>fetch(SYNC.api+path,{...o,cache:'no-store',headers:{Authorization:'Bearer '+skey,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'}});
+const syncFail=r=>{const e=new Error(r.status);e.said=r.status===401?'The key has expired or is not right. Make a new one and paste it here.':r.status===403||r.status===404?'This key cannot open vinclo-data. Check that the key includes that repository, with Contents set to read and write.':'GitHub did not answer. Vinclo will try again.';e.bad=[401,403,404].includes(r.status);return e};
+function flat(){const m=new Map();for(const k in saved)for(const[id,o]of saved[k])m.set(k+'/'+id,o);for(const id of dead)m.set('dead/'+id,1);return m}
+async function pullFile(){const r=await gh(SYNC.file);if(r.status===404)return{sha:null,rec:null};if(!r.ok)throw syncFail(r);const j=await r.json();let t;
+  if(j.encoding==='base64')t=textOf(j.content);else{const f=await gh(SYNC.file,{},true);if(!f.ok)throw syncFail(f);t=await f.text()}
+  const o=JSON.parse(t);return{sha:j.sha,rec:new Map(Object.entries(o.rec||{})),known:o.known||[],photos:o.photos||{}}}
+// both changed the same thing: what is on this computer wins, unless the other side removed the piece
+function mergeRec(mine,theirs,base,known){const out=new Map();for(const k of new Set([...theirs.keys(),...mine.keys()])){const a=mine.get(k),b=theirs.get(k),A=a===undefined?0:stamp(a),B=b===undefined?0:stamp(b),O=base?.[k]||0;let v;
+    if(A===B)v=a;else if(!base)v=b!==undefined?b:k.startsWith('items/')&&known.has(k.slice(6))?undefined:a;else if(B===O)v=a;else if(A===O)v=b;else v=b===undefined||b.gone&&!a?.gone?b:a;
+    if(v!==undefined)out.set(k,v)}
+  for(const k of[...out.keys()])if(k.startsWith('items/')&&out.has('dead/'+k.slice(6)))out.delete(k);return out}
+function takeRec(rec){const same=(a,b)=>a.size===b.size&&[...a].every(([k,v])=>b.has(k)&&stamp(v)===stamp(b.get(k)));if(same(rec,flat()))return;
+  const bagWas=stamp([...saved.bags]);for(const k in saved)saved[k]=new Map([...rec].filter(([n])=>n.startsWith(k+'/')).map(([n,v])=>[n.slice(k.length+1),v]));
+  dead.clear();for(const n of rec.keys())if(n.startsWith('dead/'))dead.add(n.slice(5));keep('dead',[...dead]);for(const k in saved)keep(k,[...saved[k].values()]);if(stamp([...saved.bags])!==bagWas)bagLive=null;
+  const at=$$('#v-closet .grab').map(g=>g.scrollLeft);render();$$('#v-closet .grab').forEach((g,i)=>g.scrollLeft=at[i]||0)}
+const midway=()=>!!(moving||drag||bagDrag||bagT||busy||picking||$('dialog[open]:not(#d-sync)'));
+async function syncNow(){clearTimeout(syncT);if(!skey||!loaded)return;if(syncing){syncAgain=true;return}if(midway())return nudge(3000);
+  syncing=true;const k0=skey;syncSay('Syncing');
+  try{for(let n=0;;n++){const f=await pullFile();if(skey!==k0)return;if(midway())return nudge(3000);
+      const rec=f.rec?mergeRec(flat(),f.rec,sbase,new Set(f.known)):flat(),photo={...f.photos};takeRec(rec);
+      // photos I added travel as files of their own
+      for(const o of rec.values()){const id=typeof o?.photo==='string'&&o.photo.startsWith('idb:')&&o.photo.slice(4);if(!id||!shelf)continue;
+        if(!urls.has(id)&&photo[id]){const r=await gh('photos/'+id,{},true);if(r.ok){await savePhoto(id,new Blob([await r.arrayBuffer()],{type:photo[id]}));sceneKey='';if(!midway())render()}}
+        else if(urls.has(id)&&!photo[id]){const b=await ask(photos('readonly').get(id)),r=await gh('photos/'+id,{method:'PUT',body:JSON.stringify({message:'Add a photo',content:await to64(b)})});if(!r.ok&&r.status!==422)throw syncFail(r);photo[id]=b.type||'image/webp'}}
+      const body={app:'Vinclo',version:1,known:[...new Set([...(f.known||[]),...load('known',[])])].sort(),photos:photo,rec:Object.fromEntries([...rec].sort((a,b)=>a[0]<b[0]?-1:1))};
+      const was=f.rec&&{app:'Vinclo',version:1,known:f.known,photos:f.photos,rec:Object.fromEntries([...f.rec].sort((a,b)=>a[0]<b[0]?-1:1))};
+      if(!was||stamp(was)!==stamp(body)){const r=await gh(SYNC.file,{method:'PUT',body:JSON.stringify({message:'Update closet',content:await to64(new Blob([JSON.stringify(body)])),...(f.sha?{sha:f.sha}:{})})});
+        if((r.status===409||r.status===422)&&n<5){await new Promise(r=>setTimeout(r,300+Math.random()*900));continue}if(!r.ok)throw syncFail(r)}
+      if(skey!==k0)return;sbase=Object.fromEntries([...rec].map(([k,v])=>[k,stamp(v)]));keep('syncbase',sbase);syncAt=Date.now();syncBad=false;syncSay('');break}
+  }catch(e){if(skey===k0){syncBad=!!e.bad;syncSay(e.said||(navigator.onLine?'GitHub did not answer. Vinclo will try again.':'You are offline. Changes will sync when you are back.'))}}
+  finally{syncing=false;if(syncAgain){syncAgain=false;nudge(500)}}}
+function syncSay(m){syncMsg=m;footSync();if($('#d-sync').open)drawSync()}
+const syncLine=()=>!skey?'Saved in this browser only.':syncMsg&&syncMsg!=='Syncing'?'Not synced: '+syncMsg:syncAt?'Synced with your other computers.':'Syncing.';
+function footSync(){const e=$('#foot');if(e.dataset.n)e.textContent=e.dataset.n+' '+syncLine();$('#x-sync').textContent=!skey?'Sync':syncBad?'Fix sync':'Sync is on'}
+function drawSync(){const made='https://github.com/settings/personal-access-tokens/new?name=Vinclo&description=Keeps+my+closet+the+same+on+every+computer&target_name=vincyh07-dev&expires_in=366&contents=write',on=skey&&!syncBad,typed=$('#s-key')?.value||'';
+  $('#syncbody').innerHTML=on?`<p role="status">${esc(syncLine())}</p><p>Open this link once on another computer or phone to connect it. Keep the link to yourself, because it can change your closet.</p><div class="btns"><button class="pill solid" id="s-copy">Copy my private link</button><button class="pill" id="s-now">Sync now</button><button class="pill" id="s-off">Turn off here</button></div>`
+  :`${skey?`<p role="status">${esc(syncMsg)}</p>`:'<p>Keep your closet the same on every computer. Start on the one that has it the way you want.</p>'}<ol><li><a href="${made}" target="_blank" rel="noopener">Make a key on GitHub</a>. Under Repository access, choose Only select repositories, then vinclo-data. Then press Generate token and copy it.</li><li>Paste the key here.</li></ol><form id="s-form"><label class="f">Key<input id="s-key" type="password" autocomplete="off" required></label><button class="pill solid">Connect</button></form>`;if($('#s-key'))$('#s-key').value=typed}
+$('#x-sync').onclick=()=>{drawSync();$('#d-sync').showModal()};
+function connectKey(k){skey=k.trim();sbase=null;syncBad=false;syncAt=0;syncMsg='';keep('synckey',skey);keep('syncbase',null);return syncNow()}
+$('#syncbody').onsubmit=e=>{e.preventDefault();const k=$('#s-key').value.trim();if(!k)return;$('#s-key').value='';if(skey){skey=k;keep('synckey',k);syncBad=false;syncNow()}else connectKey(k)};
+$('#syncbody').onclick=async e=>{const id=e.target.id;if(id==='s-now')syncNow();if(id==='s-off'){skey='';sbase=null;syncMsg='';keep('synckey','');keep('syncbase',null);footSync();drawSync()}
+  if(id==='s-copy')try{await navigator.clipboard.writeText(SYNC.site+'#sync='+encodeURIComponent(skey));e.target.textContent='Copied'}catch{e.target.textContent='Could not copy'}};
+// my private link connects this browser once, and the key leaves the address bar straight away
+function linkKey(){const m=location.hash.match(/^#sync=(.+)$/);if(!m)return;history.replaceState(null,'',location.pathname+location.search);let k='';try{k=decodeURIComponent(m[1])}catch{}if(!k||k===skey)return;if(skey&&!confirm('Sync is already on here. Use the key from this link instead?'))return;skey=k;sbase=null;keep('synckey',k);keep('syncbase',null)}
+document.addEventListener('visibilitychange',()=>{if(skey&&!syncBad)syncNow()});addEventListener('focus',()=>{if(skey&&!syncBad&&Date.now()-syncAt>5000)syncNow()});addEventListener('online',()=>nudge(200));setInterval(()=>{if(!document.hidden&&skey&&!syncBad)syncNow()},30000);
 
 /* ---------- export and import ---------- */
 const asData=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
@@ -140,7 +193,11 @@ const SHOW={fav:['Favorites',i=>i.fav],unworn:['Rarely worn',i=>!beauty(i)&&(i.w
 function match(o={}){const f={cat,sub,season:ui.season,occ:ui.occ,show:ui.show,color:ui.color,brand:ui.brand,q,...o};
   let l=all().filter(i=>(f.show==='wish'?i.wish:!i.wish)&&(!f.cat||i.cat===f.cat)&&(!f.sub||i.sub===f.sub)&&(!f.season||(i.seasons||[]).includes(f.season))&&(!f.occ||(i.occ||[]).includes(f.occ))&&(!f.color||family(i.color)===f.color)&&(!f.brand||i.brand===f.brand)&&(!SHOW[f.show]||SHOW[f.show][1](i)));
   if(f.q){const w=f.q.toLowerCase().split(/\s+/);l=l.filter(i=>{const t=[i.name,i.brand,i.via,i.shade,i.size,i.notes,i.fabric,i.todo,CATS[i.cat]?.n,CATS[i.cat]?.subs[i.sub]].join(' ').toLowerCase();return w.every(x=>t.includes(x))})}
-  return l.sort((a,b)=>(b.added>1e9)-(a.added>1e9)||(a.added||0)-(b.added||0))}
+  return l.sort(byRail)}
+const byAdded=(a,b)=>(b.added>1e9)-(a.added>1e9)||(a.added||0)-(b.added||0);
+// the order I dragged pieces into. A piece added since then goes first if I added it myself, otherwise last.
+let orderOf=null,orderMap;const place=i=>{const l=railOrder();if(l!==orderOf){orderOf=l;orderMap=new Map(l.map((id,n)=>[id,n]))}return orderMap.get(i.id)??(i.added>1e9?-1:1e9)};
+const byRail=(a,b)=>place(a)-place(b)||byAdded(a,b);
 const meta=i=>i.todo?i.todo:i.wish?`Wishlist${i.price?', '+money(i.price):''}`:beauty(i)?(i.left!=null?i.left+'% left':i.wears?`Used ${i.wears} ${i.wears==1?'time':'times'}`:i.shade||'Not logged yet'):i.wears?`Worn ${i.wears} ${i.wears==1?'time':'times'}`:'Not worn yet';
 const piece=(i,st='')=>{const a=dims(i);return`<button class="it ${a.hang?'':'shelfy'} ${a.bare&&a.hang?'hung':''}" data-id="${esc(i.id)}" style="--w:${a.w.toFixed(0)};--h:${a.h.toFixed(0)};${st}" aria-label="${esc(i.name)}"><img src="${esc(src(i))}" alt="" draggable="false"></button>`};
 const capt='<div class="cap"><span class="cn"></span></div>';
@@ -153,7 +210,7 @@ const rows=(l,f)=>Object.entries(CATS[cat].subs).map(([s,n])=>{const x=l.filter(
 const L={
  rail(l){return cat?rows(l,x=>stage(x,cat==='clothing')):''},
  index:l=>cat?rows(l,grid):`<div class="pad">${grid(l)}</div>`,
- flatlay(l){const pos=layPos(),n=l.length,W=$('main').clientWidth,cols=Math.max(3,Math.min(10,Math.round(Math.sqrt(n*W/560)))),rows=Math.ceil(n/cols),H=Math.max(560,rows*(W<700?150:215)),z=Math.min(.95,W/cols/215);
+ flatlay(l){l=[...l].sort(byAdded);const pos=layPos(),n=l.length,W=$('main').clientWidth,cols=Math.max(3,Math.min(10,Math.round(Math.sqrt(n*W/560)))),rows=Math.ceil(n/cols),H=Math.max(560,rows*(W<700?150:215)),z=Math.min(.95,W/cols/215);
   return`<div class="lay wall" style="height:${H}px">${l.map((i,j)=>{const r=(j*7919%97)/97,p=pos[i.id]||[((j%cols)+.12+r*.3)/cols*95,(Math.floor(j/cols)+.03+(1-r)*.12)/rows*92,(r-.5)*18];return piece(i,`left:${+p[0]}%;top:${+p[1]}%;rotate:${+p[2]}deg;z-index:${j};--z:${dims(i).hang?z*.62:z*.95}`)}).join('')}</div><p class="note pad">Drag pieces to arrange them. Tap one to open it. With the keyboard, use the arrow keys. <button class="link" id="tidy">Tidy up</button></p>`}};
 const layPos=()=>saved.prefs.get('flatlay')?.pos||load('pos2',{}),saveLay=pos=>{layQuiet=true;put('prefs',{id:'flatlay',pos})};let layQuiet=false;
 const press=(v,c)=>`aria-pressed="${v===c}"`;let sceneKey='';
@@ -173,7 +230,7 @@ function closet(){
   $('#views').innerHTML=Object.entries(LAYOUTS).map(([k,n])=>`<button data-layout="${k}" ${press(k,ui.layout)}>${n}</button>`).join('');$('#openf').textContent=on.length?'Filter: '+on.join(', '):'Filter';$('#openf').setAttribute('aria-pressed',!!on.length);
   $('#v-closet').dataset.l=l.length?ui.layout:'rail';
   const ks=Object.keys(CATS).filter(k=>match({cat:k,sub:''}).length),cs0=Object.keys(CATS),nx=cat&&[...cs0.slice(cs0.indexOf(cat)+1),...cs0].find(k=>ks.includes(k));$('#next').innerHTML=nx&&nx!==cat?`<button data-go="${nx}"><span>Next</span><b>${CATS[nx].n}</b></button>`:'';
-  $('#foot').textContent=`${l.length} ${l.length===1?'piece':'pieces'}. Saved in this browser only.`;
+  $('#foot').dataset.n=`${l.length} ${l.length===1?'piece':'pieces'}.`;footSync();
   $('#pickb').hidden=!l.length&&!picking;
   const cut=ui.show==='wish'?0:match({sub:'',season:'',occ:'',show:'',color:'',brand:'',q:''}).length-l.length,why=[ui.season&&cap(ui.season),...on].filter(Boolean);
   $('#hid').hidden=!cut||!l.length;$('#hid').innerHTML=cut&&l.length?`${cut} ${cut===1?'piece is':'pieces are'} hidden by ${esc(why.join(', '))}. <button class="link" id="showall">Show all</button>`:'';
@@ -184,15 +241,33 @@ function closet(){
   $$('#v-closet .grab').forEach(slide);
   $$('#v-closet .stage').forEach(s=>{const p=s.querySelectorAll('.it');activate(p[Math.min(p.length-1,s.querySelector('.rail')?2:0)])});stack();if(sub){const s=sub;requestAnimationFrame(()=>jump(s,false))}}
 function activate(e){if(!e)return;const s=e.closest('.stage,.lay,.idx');s?.querySelectorAll('.it.on').forEach(x=>x!==e&&x.classList.remove('on'));e.classList.add('on');const n=s?.querySelector('.cn'),i=n&&byId(e.dataset.id);if(i){n.innerHTML=`<b>${esc(i.name)}</b><br>${esc([i.brand,i.via,i.shade].filter(Boolean).join(', '))}`;}}
-// drag to slide, with the scene gliding on after release
+// press a piece and move it along its rail. Two fingers, the wheel or dragging the wall still slide the row. On a phone, hold the piece first.
+let moving=null,holdT=0;
+const railOrder=()=>saved.prefs.get('order')?.list||[];
+function keepOrder(el){const list=[...saved.items.values()].sort(byRail).map(i=>i.id),id=el.dataset.id,p=el.previousElementSibling,n=el.nextElementSibling;list.splice(list.indexOf(id),1);
+  list.splice(p?.matches('.it')?list.indexOf(p.dataset.id)+1:n?list.indexOf(n.dataset.id):0,0,id);layQuiet=true;put('prefs',{id:'order',list})}
+// the neighbor steps over, because a phone lets go of a held piece that is moved in the page itself
+function shift(el,n,after){const was=n.getBoundingClientRect().left;after?el.before(n):el.after(n);const d=was-n.getBoundingClientRect().left;if(d&&!calm.matches)n.animate([{transform:`translateX(${d}px)`},{transform:'none'}],{duration:180,easing:'ease-out'})}
+function lift(){const m=moving;m.on=true;m.el.classList.add('moving');m.g.classList.add('sorting');activate(m.el);navigator.vibrate?.(10);m.raf=requestAnimationFrame(edge)}
+function follow(){const m=moving,{el,g}=m,b=g.getBoundingClientRect(),home=()=>el.offsetLeft-g.scrollLeft+b.left,mid=e=>e.offsetLeft+e.offsetWidth/2-g.scrollLeft+b.left,c=m.x-m.dx+el.offsetWidth/2;
+  for(let k=0;k<200;k++){const p=el.previousElementSibling,n=el.nextElementSibling;if(p?.matches('.it')&&c<mid(p))shift(el,p,false);else if(n?.matches('.it')&&c>mid(n))shift(el,n,true);else break}
+  el.style.transform=`translate(${m.x-m.dx-home()}px,${Math.max(-16,Math.min(16,m.y-m.y0))}px)`}
+function edge(){const m=moving;if(!m?.on)return;const b=m.g.getBoundingClientRect(),w=Math.min(90,b.width/5),v=m.x<b.left+w?(m.x-b.left-w)/w:m.x>b.right-w?(m.x-b.right+w)/w:0;if(v){m.g.scrollLeft+=Math.max(-1,Math.min(1,v))*14;follow()}m.raf=requestAnimationFrame(edge)}
+function settle(ok){clearTimeout(holdT);const m=moving;moving=null;if(!m?.on)return;cancelAnimationFrame(m.raf);const{el,g}=m;el.style.transform='';el.classList.remove('moving');g.classList.remove('sorting');justDragged=true;setTimeout(()=>justDragged=false,80);
+  if(!ok)m.next?.isConnected?m.next.before(el):m.prev?.isConnected&&m.prev.after(el);else if(m.next!==el.nextElementSibling)keepOrder(el)}
+// drag the wall to slide, with the scene gliding on after release
 let justDragged=false;
-function slide(g){let d=null,v=0,raf;g.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;cancelAnimationFrame(raf);d={x:e.clientX,s:g.scrollLeft,m:false,lx:e.clientX,t:e.timeStamp};v=0});
+function slide(g){let d=null,v=0,raf;g.addEventListener('pointerdown',e=>{if(e.button)return;const it=!picking&&e.target.closest('.it');if(it&&!moving){const m=moving={el:it,g,id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,dx:e.clientX-it.getBoundingClientRect().left,next:it.nextElementSibling,prev:it.previousElementSibling,touch:e.pointerType!=='mouse'};cancelAnimationFrame(raf);clearTimeout(holdT);if(m.touch)holdT=setTimeout(()=>{if(moving===m)lift()},380);return}if(e.pointerType!=='mouse')return;cancelAnimationFrame(raf);d={x:e.clientX,s:g.scrollLeft,m:false,lx:e.clientX,t:e.timeStamp};v=0});
   const mv=e=>{if(!d)return;const dx=e.clientX-d.x;if(!d.m&&Math.abs(dx)<6)return;if(!d.m){d.m=true;g.classList.add('dragging')}g.scrollLeft=d.s-dx;const dt=Math.max(1,e.timeStamp-d.t);v=.7*v+.3*((d.lx-e.clientX)/dt*16);d.lx=e.clientX;d.t=e.timeStamp};
   const up=()=>{if(!d)return;const m=d.m;d=null;if(!m)return;justDragged=true;setTimeout(()=>justDragged=false,80);const go=()=>{v*=calm.matches?0:.95;g.scrollLeft+=v;if(Math.abs(v)>.4)raf=requestAnimationFrame(go);else g.classList.remove('dragging')};go()};
   g._m=mv;g._u=up;
   // a mouse wheel slides the row, then lets the page scroll once the row reaches its end. Trackpads already slide sideways.
   g.addEventListener('wheel',e=>{if(e.deltaX||e.ctrlKey||Math.abs(e.deltaY)<(e.deltaMode?1:100))return;const max=g.scrollWidth-g.clientWidth,x=g.scrollLeft;if(e.deltaY>0?x>=max-1:x<=1)return;e.preventDefault();g.scrollBy({left:e.deltaY*(e.deltaMode?40:1.6),behavior:calm.matches?'auto':'smooth'})},{passive:false})}
-addEventListener('pointermove',e=>$$('.grab').forEach(g=>g._m?.(e)));addEventListener('pointerup',()=>$$('.grab').forEach(g=>g._u?.()));addEventListener('pointercancel',()=>$$('.grab').forEach(g=>g._u?.()));
+addEventListener('pointermove',e=>{const m=moving;if(!m)return $$('.grab').forEach(g=>g._m?.(e));if(e.pointerId!==m.id)return;m.x=e.clientX;m.y=e.clientY;const far=Math.hypot(m.x-m.x0,m.y-m.y0);if(!m.on){if(m.touch){if(far>8)settle();return}if(far<6)return;lift()}follow()});
+addEventListener('pointerup',e=>{if(!moving||e.pointerId===moving.id)settle(true);$$('.grab').forEach(g=>g._u?.())});addEventListener('pointercancel',()=>{settle(false);$$('.grab').forEach(g=>g._u?.())});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&moving?.on)settle(false)});
+addEventListener('touchmove',e=>{if(moving?.on)e.preventDefault()},{passive:false});addEventListener('contextmenu',e=>{if(moving?.touch&&e.target.closest?.('.it'))e.preventDefault()});
+document.addEventListener('scroll',e=>{if(moving?.on&&e.target===moving.g)follow()},true);
 // panels slide over one another: the one underneath eases back as the next arrives
 let ticking=false;function stack(){const p=$$('.pan');p.forEach((e,i)=>{const n=p[i+1];if(!n)return;const h=e.offsetHeight,r=n.getBoundingClientRect().top-e.getBoundingClientRect().top;e.style.setProperty('--p',Math.max(0,Math.min(1,1-r/h)).toFixed(3))})}
 addEventListener('scroll',()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{ticking=false;stack();spy()})},{passive:true});
@@ -210,7 +285,7 @@ sc.addEventListener('click',e=>{const t=e.target.closest('.it');if(t){if(justDra
    if(ptr!=='mouse'&&e.detail&&t.closest('.rail,.ledge')&&!t.classList.contains('on'))return activate(t);
    return openItem(t.dataset.id)}
   if(e.target.id==='tidy'){const old=layPos();put('prefs',{id:'flatlay',pos:{}});toast('Tidied up','Undo',()=>put('prefs',{id:'flatlay',pos:old}))}if(e.target.id==='clr'||e.target.id==='showall')clearAll();if(e.target.id==='add2')openEdit()});
-sc.addEventListener('keydown',e=>{const y=e.target.closest('.lay .it'),mv={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(y&&mv&&!picking){e.preventDefault();y.style.left=Math.max(-4,Math.min(94,parseFloat(y.style.left)+mv[0]))+'%';y.style.top=Math.max(-3,Math.min(94,parseFloat(y.style.top)+mv[1]))+'%';clearTimeout(keepLay.t);keepLay.t=setTimeout(()=>keepLay(y),500);return}const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const t=e.target.closest('.it'),n=d>0?t?.nextElementSibling:t?.previousElementSibling;if(n?.matches('.it')){e.preventDefault();n.focus({preventScroll:true});n.scrollIntoView({inline:'center',block:'nearest',behavior:calm.matches?'auto':'smooth'});activate(n)}});
+sc.addEventListener('keydown',e=>{const y=e.target.closest('.lay .it'),mv={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(y&&mv&&!picking){e.preventDefault();y.style.left=Math.max(-4,Math.min(94,parseFloat(y.style.left)+mv[0]))+'%';y.style.top=Math.max(-3,Math.min(94,parseFloat(y.style.top)+mv[1]))+'%';clearTimeout(keepLay.t);keepLay.t=setTimeout(()=>keepLay(y),500);return}const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const t=e.target.closest('.it'),n=d>0?t?.nextElementSibling:t?.previousElementSibling;if(n?.matches('.it')){e.preventDefault();if(e.shiftKey&&t.closest('.rail,.ledge')&&!picking){shift(t,n,d>0);keepOrder(t);t.focus({preventScroll:true});t.scrollIntoView({inline:'center',block:'nearest'});return}n.focus({preventScroll:true});n.scrollIntoView({inline:'center',block:'nearest',behavior:calm.matches?'auto':'smooth'});activate(n)}});
 
 /* ---------- removing pieces ---------- */
 // Remove hides a piece everywhere and keeps its data under Removed pieces, until it is deleted for good there.
@@ -548,5 +623,5 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
 $('#t-from').value=iso(day(iso(),7));$('#t-from').onchange();
 addEventListener('hashchange',route);
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(ui.layout==='flatlay')sceneKey='';render();stack()},200)});
-route();connect();
+linkKey();route();connect();
 }
