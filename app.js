@@ -64,6 +64,9 @@ const RETURN=MY_ITEMS.filter(i=>/^(oak-|moose-jacket$|bozeman$)/.test(i.id));
 // Larger pictures for four pieces, once (key pend:hd1). A piece with my own photo keeps it.
 const HD=['af1','converse','joocyee-c33','mac-solstice'];
 function takeHd(m){for(const n of MY_ITEMS){const c=HD.includes(n.id)&&m.get(n.id);if(!c)continue;const o={...c};if(!c.photo)o.img=n.img;if(n.id==='mac-solstice'){o.shape=n.shape;if(/^Picture is NARS/.test(c.todo||''))o.todo=n.todo}m.set(c.id,o)}}
+// Two pieces I also wear as formal, once (key pend:formal1)
+const FORMAL=['oak-suitvest','uniqlo-blouse'];
+function takeFormal(m){for(const id of FORMAL){const c=m.get(id);if(c&&!(c.occ||[]).includes('formal'))m.set(id,{...c,occ:[...(c.occ||[]),'formal']})}}
 function takeReturn(m){let n=0;for(const i of RETURN){const c=m.get(i.id);if(c&&!c.gone)continue;if([...m.values()].some(x=>!x.gone&&!x.wish&&plain(x.name)===plain(i.name)&&plain(x.brand)===plain(i.brand)&&plain(x.shade)===plain(i.shade)))continue;
     const o={...(c||i)};delete o.gone;delete o.goneAt;m.set(i.id,o);n++}
   if(RETURN.filter(i=>dead.delete(i.id)).length)keep('dead',[...dead]);return n}
@@ -93,6 +96,7 @@ function localLoad(){for(const k in saved)for(const o of load(k,[]))saved[k].set
   if(!load('back1',false)){const n=takeBack(saved.items);if(!keepAll('items'))return;keep('back1',true);if(n)notice=`${n} ${n===1?'piece is':'pieces are'} back in your closet`}
   if(!load('back2',false)){const n=takeReturn(saved.items);if(!keepAll('items'))return;keep('back2',true);if(n)notice=`${n} ${n===1?'piece is':'pieces are'} back in your closet`}
   if(!load('hd1',false)){takeHd(saved.items);if(!keepAll('items'))return;keep('hd1',true)}
+  if(!load('formal1',false)){takeFormal(saved.items);if(!keepAll('items'))return;keep('formal1',true)}
   const outs=load('outs',[]),out=LIST_OUT.filter(id=>!outs.includes(id));if(out.length){if(out.filter(id=>saved.items.delete(id)).length&&!keepAll('items'))return;keep('outs',LIST_OUT)}
   keep('known',[...new Set([...known,...MINE])]);keep('seeded',true)}
 function put(k,o){saved[k].set(o.id,o);keepAll(k);render()}
@@ -156,7 +160,7 @@ document.addEventListener('visibilitychange',()=>{if(skey&&!syncBad)syncNow()});
 
 /* ---------- export and import ---------- */
 const asData=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
-async function backup(){const o={app:'Vinclo',version:1,saved:new Date().toISOString()};for(const k in saved)o[k]=[...saved[k].values()];o.dead=[...dead];o.list=LIST_DATE;o.outs=LIST_OUT;o.step=STEP;o.beauty14=o.real42=o.back1=o.back2=o.hd1=o.real53=true;o.photos={};
+async function backup(){const o={app:'Vinclo',version:1,saved:new Date().toISOString()};for(const k in saved)o[k]=[...saved[k].values()];o.dead=[...dead];o.list=LIST_DATE;o.outs=LIST_OUT;o.step=STEP;o.beauty14=o.real42=o.back1=o.back2=o.hd1=o.real53=o.formal1=true;o.photos={};
   if(shelf)for(const i of o.items)if(i.photo?.startsWith('idb:')){const id=i.photo.slice(4),b=await ask(photos('readonly').get(id));if(b)o.photos[id]=await asData(b)}return o}
 $('#x-out').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(await backup(),null,1)],{type:'application/json'}));a.download=`vinclo-${iso()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Exported everything, photos included')};
 $('#x-in').onclick=()=>$('#x-file').click();
@@ -164,7 +168,7 @@ $('#x-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
   const before=Object.fromEntries(Object.keys(saved).map(k=>[k,new Map(saved[k])])),dead0=[...dead];
   try{for(const[id,d]of Object.entries(o.photos||{}))if(/^data:image\//.test(d)&&shelf)await savePhoto(id,await(await fetch(d)).blob())}catch{return toast('The photos in that file could not be read, so nothing changed.')}
   const fill=(m,gone)=>{dead.clear();gone.forEach(id=>dead.add(id));keep('dead',gone);for(const id of gone)m.items.delete(id);for(const k in saved){saved[k]=m[k];keepAll(k)}bagLive=null;sceneKey='';render()};
-  const file=Object.fromEntries(Object.keys(saved).map(k=>[k,new Map((Array.isArray(o[k])?o[k]:[]).filter(x=>typeof x?.id==='string').map(x=>[x.id,x]))]));for(const id of LIST_OUT)if(!o.outs?.includes(id))file.items.delete(id);if(o.step!==STEP)takeStep(file.items,MINE,o.step);if(!o.beauty14)takeBeauty(file.items,new Set([...before.items.keys(),...dead0]));if(!o.real42)takeReal(file.items,new Set([...before.items.keys(),...dead0]));if(!o.real53)takeReal15(file.items,new Set([...before.items.keys(),...dead0]));if(!o.back1)takeClear(file.items);if(!o.hd1)takeHd(file.items); // an older export gets today's list too
+  const file=Object.fromEntries(Object.keys(saved).map(k=>[k,new Map((Array.isArray(o[k])?o[k]:[]).filter(x=>typeof x?.id==='string').map(x=>[x.id,x]))]));for(const id of LIST_OUT)if(!o.outs?.includes(id))file.items.delete(id);if(o.step!==STEP)takeStep(file.items,MINE,o.step);if(!o.beauty14)takeBeauty(file.items,new Set([...before.items.keys(),...dead0]));if(!o.real42)takeReal(file.items,new Set([...before.items.keys(),...dead0]));if(!o.real53)takeReal15(file.items,new Set([...before.items.keys(),...dead0]));if(!o.back1)takeClear(file.items);if(!o.hd1)takeHd(file.items);if(!o.formal1)takeFormal(file.items); // an older export gets today's list too
   fill(Object.fromEntries(Object.keys(saved).map(k=>[k,new Map([...before[k],...file[k]])])),[...new Set([...dead0,...(Array.isArray(o.dead)?o.dead:[]).filter(x=>typeof x==='string')])]);
   const n=[...file.items.keys()].filter(id=>saved.items.has(id)).length;toast(`Imported ${n} ${n===1?'piece':'pieces'}`,'Undo',()=>fill(before,dead0),9000)};
 // removed pieces stay in saved.items with gone set, and nothing outside the Removed list sees them
@@ -207,7 +211,7 @@ const tall=(l,min)=>Math.max(min,...l.map(i=>{const a=dims(i);return a.h+(a.hang
 // Clothes follow the order of CATS. The others follow the order I dragged them into, so sorted pieces stay where they are.
 function byType(l,hang){const c=l[0]?.cat,all0=hang?null:[...l].sort(byAdded),mine=all0?.some((i,n)=>i!==l[n]),g=Object.entries(CATS[c]?.subs||{}).map(([s,n])=>({n,x:l.filter(i=>i.sub===s)})).filter(r=>r.x.length);
   if(mine){const mid=r=>l.indexOf(r.x[r.x.length>>1]);g.sort((a,b)=>mid(a)-mid(b));
-    const s=g.findIndex(r=>r.x[0].sub==='treat'),k=g.findIndex(r=>r.x[0].sub==='cleanse');if(k>=0&&s>k)g.splice(k,0,...g.splice(s,1))} // serums always come before cleansers
+    const first=r=>['treat','tone'].indexOf(r.x[0].sub);g.sort((a,b)=>(first(b)>=0)-(first(a)>=0)||(first(a)>=0?first(a)-first(b):0))} // serums, then toners, always come first
   let was=null;return g.map(r=>{const m=was?`margin-left:max(${hang?44:10}px,${Math.round(was.n.length*7.4+20-was.x.length*(hang?26:24)-(hang?0:24))}px - ${was.x.reduce((a,i)=>a+dims(i).w,0).toFixed(0)}*var(--u))`:'';was=r;return`<span class="rl" style="${m}"><b>${r.n}</b></span>${r.x.map(i=>piece(i)).join('')}`}).join('')}
 const stage=(l,hang,cap=1)=>`<div class="stage wall"><div class="grab">${hang?`<div class="rail ${l.length<4?'few':''}" style="--m:${tall(l,235)}"><div class="rod"></div>${cat?l.map(i=>piece(i)).join(''):byType(l,1)}</div>`:`<div class="ledge ${cat?'':'named'}" style="--m:${tall(l,150)}">${cat?l.map(i=>piece(i)).join(''):byType(l)}</div>`}</div>${cap?capt:''}</div>`;
 const grid=l=>`<div class="idx">${l.map(i=>`<button class="it ${isHang(i)?'':'shelfy'}" data-id="${esc(i.id)}"><span class="pic wall"><img src="${esc(src(i))}" alt="" loading="lazy"></span><b>${esc(i.name)}</b><small>${esc([i.brand,i.via].filter(Boolean).join(', '))}</small></button>`).join('')}</div>`;
@@ -396,7 +400,8 @@ const SLOTS={outer:['Layer',i=>i.sub==='outerwear'],dress:['Dress',i=>i.sub==='d
 const needWarm=t=>t>=26?0:t>=20?1:t>=13?2:t>=6?3:4,seasonOf=t=>t>=23?'summer':t>=15?'spring':t>=8?'fall':'winter';
 function score(i,o,chosen){let s=Math.random()*1.3;const w=needWarm(i.sub==='outerwear'&&o.lo!=null?(o.t+o.lo)/2:o.t);
   if(['clothing','shoes'].includes(i.cat))s-=Math.abs((i.warm||0)-w)*(i.sub==='outerwear'?1.5:1.1);
-  const sn=seasonOf(o.t);s+=(i.seasons||[]).includes(sn)||(sn==='fall'&&(i.seasons||[]).includes('spring'))?1:-1.6;s+=(i.occ||[]).includes(o.occ)?1.8:-3.5;
+  const sn=seasonOf(o.t);s+=(i.seasons||[]).includes(sn)||(sn==='fall'&&(i.seasons||[]).includes('spring'))?1:-1.6;s+=(i.occ||[]).includes(o.occ)?1.8:o.occ==='formal'&&(i.occ||[]).includes('work')?-.8:-3.5; // with nothing formal to go with it, work clothes come next
+ 
   if(!beauty(i))for(const c of chosen)s+=goes(i.color,c.color)*.7;if(o.wet&&['sandals','heels'].includes(i.sub))s-=2.5;if(o.wet&&(i.sub==='boots'))s+=1;
   if(o.subs?.includes(i.sub))s+=1;s-=(o.used?.get(i.id)||0)*(['clothing'].includes(i.cat)?(i.sub==='outerwear'?.5:2.2):.6);if(i.fav)s+=.4;if(beauty(i)&&expiry(i)<new Date()&&expiry(i))s-=2;return s}
 const hasSlot=k=>own().some(SLOTS[k][1]);
@@ -404,7 +409,7 @@ const hasSlot=k=>own().some(SLOTS[k][1]);
 const lacking=()=>[...(hasSlot('dress')?[]:[!hasSlot('top')&&['tops','clothing','tops'],!hasSlot('bottom')&&['bottoms','clothing','bottoms']]),!hasSlot('shoes')&&['shoes','shoes','']].filter(Boolean);
 const lackText=()=>lacking().map(x=>x[0]).join(' or ');
 function makeLook(o,lock={}){const pool=o.pool||own(),L={...lock},pick=k=>{if(L[k])return;const ch=Object.values(L).map(byId).filter(Boolean);let p=pool.filter(SLOTS[k][1]);if(k==='shoes'&&o.wet&&p.some(i=>i.sub!=='sandals'))p=p.filter(i=>i.sub!=='sandals');const l=p.map(i=>[score(i,o,ch),i]).sort((a,b)=>b[0]-a[0]);if(l[0])L[k]=l[0][1].id};
-  const w=needWarm(o.t);let dress=lock.dress?true:lock.top||lock.bottom?false:Math.random()<(o.occ==='formal'?.9:o.occ==='party'?.6:w<2?.45:.18);if(!lock.top&&!lock.bottom&&!(pool.some(SLOTS.top[1])&&pool.some(SLOTS.bottom[1])))dress=true;if(dress&&!pool.some(SLOTS.dress[1]))dress=false;
+  const w=needWarm(o.t);let dress=lock.dress?true:lock.top||lock.bottom?false:Math.random()<(o.occ==='formal'?pool.some(i=>SLOTS.top[1](i)&&(i.occ||[]).includes('formal'))?.4:.9:o.occ==='party'?.6:w<2?.45:.18);if(!lock.top&&!lock.bottom&&!(pool.some(SLOTS.top[1])&&pool.some(SLOTS.bottom[1])))dress=true;if(dress&&!pool.some(SLOTS.dress[1]))dress=false;
   if(dress)pick('dress');else{pick('top');pick('bottom')}if(w>=2||o.lo<14)pick('outer');pick('shoes');pick('bag');if(w>=3||o.lo<5)pick('scarf');pick('extra');pick('lips');pick('face');pick('scent');return L}
 const POS={outer:[2,3,41,62],dress:[40,2,38,80],top:[39,2,38,42],bottom:[44,38,32,52],shoes:[69,81,28,16],bag:[73,44,25,26],scarf:[78,3,18,38],extra:[4,80,22,16],lips:[29,79,8,18],face:[37,85,16,12],scent:[53,83,13,15]};
 const POSN={dress:[24,2,46,80],top:[20,2,46,46],bottom:[26,42,38,54]}; // wider when there is no coat
@@ -638,13 +643,12 @@ function pickSlot(j,k){const d=$('#d-pick');d.innerHTML=`<div class="ehead"><h2>
 
 /* ---------- stats ---------- */
 function stats(){if(!loaded){$('#stats').innerHTML=opening();return}const l=own(),clo=l.filter(i=>!beauty(i)),num=f=>l.filter(f).length;if(!l.length){$('#stats').innerHTML='<div class="empty"><b>Nothing to count yet</b></div>';return}
-  const idle=[...clo].sort((a,b)=>(a.wears||0)-(b.wears||0)).slice(0,4),sea=SEASONS.map(s=>[s,clo.filter(i=>(i.seasons||[]).includes(s)).length]),sm=Math.max(...sea.map(x=>x[1]),1);
+  const sea=SEASONS.map(s=>[s,clo.filter(i=>(i.seasons||[]).includes(s)).length]),sm=Math.max(...sea.map(x=>x[1]),1);
   const now=new Date(),months=Array.from({length:12},(_,k)=>new Date(now.getFullYear(),now.getMonth()-11+k,1)).map(m=>{const k=iso(m).slice(0,7);return[m,l.reduce((a,i)=>a+(i.log||[]).filter(x=>x.startsWith(k)).length,0)]}),mm=Math.max(...months.map(m=>m[1]),1);
   $('#stats').innerHTML=`<div class="figs"><div><b>${l.length}</b>pieces owned</div><div><b>${num(isHang)}</b>clothing</div><div><b>${num(i=>!isHang(i)&&!beauty(i))}</b>shoes, bags and accessories</div><div><b>${num(beauty)}</b>beauty</div></div>
   <h2>Wear history</h2>${months.some(m=>m[1])?`<div class="months" role="list">${months.map(([m,n])=>`<div role="listitem" aria-label="${m.toLocaleDateString('en-US',{month:'long',year:'numeric'})}: ${n}"><b>${n||''}</b><i style="height:${n/mm*100}%"></i><span>${m.toLocaleDateString('en-US',{month:'short'})}</span></div>`).join('')}</div>`:'<p>Each day you log shows up here, month by month.</p>'}
   <h2>Your clothing colors</h2><div class="spectrum">${l.filter(isHang).sort(colorSort).map(i=>`<button data-id="${esc(i.id)}" style="background:${okHex(i.color)}" aria-label="${esc(i.name)}" title="${esc(i.name)}"></button>`).join('')}</div>
-  <div class="cols"><div><h2>Season coverage</h2>${sea.map(([s,n])=>`<button class="barr sea" data-sea="${s}"><span>${cap(s)}<i style="width:${n/sm*100}%"></i></span><b>${n}</b></button>`).join('')}</div>
-  ${idle.length?`<div><h2>Waiting to be worn</h2>${idle.map(i=>`<button class="barr" data-id="${esc(i.id)}"><img src="${esc(src(i))}" alt=""><span>${esc(i.name)}</span><b>${i.wears?`${i.wears} ${i.wears==1?'wear':'wears'}`:'Not worn yet'}</b></button>`).join('')}</div>`:''}</div>`}
+  <div class="cols"><div><h2>Season coverage</h2>${sea.map(([s,n])=>`<button class="barr sea" data-sea="${s}"><span>${cap(s)}<i style="width:${n/sm*100}%"></i></span><b>${n}</b></button>`).join('')}</div></div>`}
 $('#stats').onclick=e=>{const b=e.target.closest('[data-id]');if(b)openItem(b.dataset.id);const s=e.target.closest('[data-sea]');if(s){ui.season=s.dataset.sea;keep('ui',ui);location.hash='closet'}};
 
 /* ---------- pages ---------- */
