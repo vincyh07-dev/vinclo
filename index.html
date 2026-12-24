@@ -44,7 +44,7 @@
 <section id="v-trips" class="pg" hidden>
  <div class="pad"><h1>Where to?</h1>
  <form id="tripform">
-  <label class="grow">Destination<input id="t-place" required maxlength="80" list="cities" placeholder="City or region" autocomplete="off"></label><datalist id="cities"></datalist>
+  <div class="grow"><label>Destination<input id="t-place" required maxlength="80" placeholder="City" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="t-sug"></label><ul id="t-sug" role="listbox" aria-label="Cities" hidden></ul><p id="t-sugm" role="status" hidden></p></div>
   <label>From<input id="t-from" type="date" required></label>
   <label>To<input id="t-to" type="date" required></label>
   <div class="f"><span>Mostly</span><div id="t-occ" class="words"></div></div>

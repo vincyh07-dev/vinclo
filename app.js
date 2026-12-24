@@ -312,7 +312,7 @@ $('#add').onclick=()=>openEdit();
 /* ---------- outfit engine ---------- */
 const SLOTS={outer:['Layer',i=>i.sub==='outerwear'],dress:['Dress',i=>i.sub==='dresses'],top:['Top',i=>['tops','knits'].includes(i.sub)],bottom:['Bottom',i=>i.sub==='bottoms'],shoes:['Shoes',i=>i.cat==='shoes'],bag:['Bag',i=>i.cat==='bags'],scarf:['Scarf',i=>i.sub==='scarves'],extra:['Accessory',i=>i.cat==='accessories'],lips:['Lips',i=>i.sub==='lips'],face:['Eyes and cheeks',i=>['cheeks','eyes'].includes(i.sub)],scent:['Perfume',i=>i.cat==='perfume']};
 const needWarm=t=>t>=26?0:t>=20?1:t>=13?2:t>=6?3:4,seasonOf=t=>t>=23?'summer':t>=15?'spring':t>=8?'fall':'winter';
-function score(i,o,chosen){let s=Math.random()*1.3;const w=needWarm(o.t);
+function score(i,o,chosen){let s=Math.random()*1.3;const w=needWarm(i.sub==='outerwear'&&o.lo!=null?(o.t+o.lo)/2:o.t);
   if(['clothing','shoes'].includes(i.cat))s-=Math.abs((i.warm||0)-w)*(i.sub==='outerwear'?1.5:1.1);
   const sn=seasonOf(o.t);s+=(i.seasons||[]).includes(sn)||(sn==='fall'&&(i.seasons||[]).includes('spring'))?1:-1.6;s+=(i.occ||[]).includes(o.occ)?1.8:-3.5;
   if(!beauty(i))for(const c of chosen)s+=goes(i.color,c.color)*.7;if(o.wet&&['sandals','heels'].includes(i.sub))s-=2.5;if(o.wet&&(i.sub==='boots'))s+=1;
@@ -321,9 +321,9 @@ const hasSlot=k=>own().some(SLOTS[k][1]);
 // what the closet still needs before any full outfit is possible
 const lacking=()=>[...(hasSlot('dress')?[]:[!hasSlot('top')&&['tops','clothing','tops'],!hasSlot('bottom')&&['bottoms','clothing','bottoms']]),!hasSlot('shoes')&&['shoes','shoes','']].filter(Boolean);
 const lackText=()=>lacking().map(x=>x[0]).join(' or ');
-function makeLook(o,lock={}){const pool=own(),L={...lock},pick=k=>{if(L[k])return;const ch=Object.values(L).map(byId).filter(Boolean);const l=pool.filter(SLOTS[k][1]).map(i=>[score(i,o,ch),i]).sort((a,b)=>b[0]-a[0]);if(l[0])L[k]=l[0][1].id};
+function makeLook(o,lock={}){const pool=own(),L={...lock},pick=k=>{if(L[k])return;const ch=Object.values(L).map(byId).filter(Boolean);let p=pool.filter(SLOTS[k][1]);if(k==='shoes'&&o.wet&&p.some(i=>i.sub!=='sandals'))p=p.filter(i=>i.sub!=='sandals');const l=p.map(i=>[score(i,o,ch),i]).sort((a,b)=>b[0]-a[0]);if(l[0])L[k]=l[0][1].id};
   const w=needWarm(o.t);let dress=lock.dress?true:lock.top||lock.bottom?false:Math.random()<(o.occ==='formal'?.9:o.occ==='party'?.6:w<2?.45:.18);if(!lock.top&&!lock.bottom&&!(pool.some(SLOTS.top[1])&&pool.some(SLOTS.bottom[1])))dress=true;if(dress&&!pool.some(SLOTS.dress[1]))dress=false;
-  if(dress)pick('dress');else{pick('top');pick('bottom')}if(w>=2)pick('outer');pick('shoes');pick('bag');if(w>=3)pick('scarf');pick('extra');pick('lips');pick('face');pick('scent');return L}
+  if(dress)pick('dress');else{pick('top');pick('bottom')}if(w>=2||o.lo<14)pick('outer');pick('shoes');pick('bag');if(w>=3||o.lo<5)pick('scarf');pick('extra');pick('lips');pick('face');pick('scent');return L}
 const POS={outer:[2,3,41,62],dress:[40,2,38,80],top:[39,2,38,42],bottom:[44,38,32,52],shoes:[69,81,28,16],bag:[73,44,25,26],scarf:[78,3,18,38],extra:[4,80,22,16],lips:[29,79,8,18],face:[37,85,16,12],scent:[53,83,13,15]};
 const POSN={dress:[24,2,46,80],top:[20,2,46,46],bottom:[26,42,38,54]}; // wider when there is no coat
 const board=(look,x='')=>Object.keys(POS).filter(k=>look[k]&&byId(look[k])).map(k=>{const i=byId(look[k]),p=(!look.outer&&POSN[k])||POS[k];return`<button data-slot="${k}" ${x} style="left:${p[0]}%;top:${p[1]}%;width:${p[2]}%;height:${p[3]}%" aria-label="${esc(SLOTS[k][0]+': '+i.name)}" title="${esc(i.name)}"><img src="${esc(src(i))}" alt=""></button>`}).join('');
@@ -403,70 +403,136 @@ $('#bagname').oninput=e=>{bag().name=e.target.value.slice(0,60);saveBag()};
 $('#b-look').onclick=()=>{const n=packMany(Object.values(makeLook({t:+$('#m-t').value,occ:ui.mocc||'everyday'})));toast(n?`Added ${n} ${n===1?'piece':'pieces'}.${lacking().length?` You have no ${lackText()} saved yet, so it is not a full outfit.`:''}`:'Those pieces are already packed. Try again for others.')};
 $('#b-clear').onclick=()=>{const b=bag(),old=b.items;if(!old.length)return;mark();b.items=[];bagSel=-1;saveBag();suitcase();toast('Suitcase emptied','Undo',()=>{toBag(b.id).items=old;saveBag();suitcase()})};
 
+/* ---------- weather: Open-Meteo, in the browser, no key ---------- */
+// Days are plain YYYY-MM-DD text everywhere here. dayNo turns one into a day count without any time zone.
+const dayNo=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5},dayText=n=>new Date(n*864e5).toISOString().slice(0,10),addDays=(s,n)=>dayText(dayNo(s)+n);
+const todayIn=tz=>{try{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:tz||undefined,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return`${p.year}-${p.month}-${p.day}`}catch{return iso()}};
+// the same calendar day n years earlier. Feb 29 becomes Feb 28 in a year without one
+const yearsBack=(s,n)=>{const y=+s.slice(0,4)-n,leap=y%4===0&&(y%100!==0||y%400===0);return y+(s.slice(4)==='-02-29'&&!leap?'-02-28':s.slice(4))};
+const HOUR=36e5,MONTH=720*HOUR,SKY=[[0,'Clear'],[1,'Mostly clear'],[2,'Partly cloudy'],[3,'Cloudy'],[48,'Fog',45],[57,'Drizzle',51],[67,'Rain',61],[77,'Snow',71],[82,'Showers',80],[86,'Snow showers',85],[99,'Thunderstorm',95]];
+const sky=c=>c==null?'':SKY.find(([to,,from=to])=>c>=from&&c<=to)?.[1]||'';
+async function get(u){let r,o;try{r=await fetch(u,{signal:AbortSignal.timeout(12000)})}catch{throw Error(navigator.onLine===false?'You are offline':'The weather service could not be reached')}
+  try{o=await r.json()}catch{}if(o?.error||!r.ok||!o)throw Error(o?.reason||'The weather service is not answering');return o}
+// replies are kept in this browser (key pend:wx) by place and dates. Full or blocked storage only means asking again.
+const wxBox=load('wx',{});
+function wxKeep(k,d){wxBox[k]={at:Date.now(),d};const old=Object.keys(wxBox).sort((a,b)=>wxBox[b].at-wxBox[a].at);for(const x of old)if(Date.now()-wxBox[x].at>MONTH)delete wxBox[x];for(const x of old.slice(80))delete wxBox[x];
+  try{localStorage.setItem('pend:wx',JSON.stringify(wxBox))}catch{for(const x of old.slice(12))delete wxBox[x];try{localStorage.setItem('pend:wx',JSON.stringify(wxBox))}catch{}}return wxBox[k]}
+const coord=c=>`latitude=${c.lat}&longitude=${c.lon}`;
+// gives {at,d}, plus err when the request failed and an older reply had to do
+async function reply(k,url,good){const c=wxBox[k];if(c&&good(c))return c;try{return wxKeep(k,await get(url))}catch(e){if(c)return{...c,err:e.message};throw e}}
+const forecast=(c,force)=>reply('f '+coord(c),`https://api.open-meteo.com/v1/forecast?${coord(c)}&current=temperature_2m,apparent_temperature,weather_code,precipitation,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max&timezone=auto&forecast_days=16&past_days=7`,
+  r=>!force&&Date.now()-r.at<HOUR&&r.d.daily.time[7]===todayIn(c.tz));
+// past days do not change, so they keep for 30 days, unless some were still missing
+const archive=(c,a,b)=>reply(`a ${coord(c)} ${a} ${b}`,`https://archive-api.open-meteo.com/v1/archive?${coord(c)}&start_date=${a}&end_date=${b}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto`,
+  r=>Date.now()-r.at<(r.d.daily.temperature_2m_max.includes(null)?HOUR:MONTH));
+const wetDay=(pop,mm)=>(pop??0)>=50||(mm??0)>=1;
+// one day out of a reply, found by its date text. null when that day has no temperatures
+function readDay(d,date){const i=d.daily.time.indexOf(date),v=k=>i<0?null:d.daily[k]?.[i]??null,hi=v('temperature_2m_max'),lo=v('temperature_2m_min');
+  return hi==null||lo==null?null:{hi,lo,fhi:v('apparent_temperature_max'),flo:v('apparent_temperature_min'),code:v('weather_code'),pop:v('precipitation_probability_max'),mm:v('precipitation_sum')}}
+const mean=l=>l.reduce((a,b)=>a+b,0)/l.length;
+function fromYears(l){const rain=l.filter(x=>x.mm!=null),wet=rain.filter(x=>x.mm>=1),pop=rain.length?wet.length/rain.length*100:null,same=pop>=50?wet:l.filter(x=>!(x.mm>=1)),n={};
+  // the usual sky among the years that agree with the rain chance
+  for(const x of same)if(x.code!=null){const k=sky(x.code);(n[k]??=[]).push(x.code)}const code=Object.values(n).sort((a,b)=>b.length-a.length||a[0]-b[0])[0]?.[0]??null;
+  return{hi:mean(l.map(x=>x.hi)),lo:mean(l.map(x=>x.lo)),pop,mm:null,code,wet:wetDay(pop,null),src:'Predicted'}}
+// Every day picks its own source. Gives the weather now, the days that were found by date, and what went wrong.
+async function weather(c,dates,force){const out={days:{},errs:[],at:0},now=dayNo(todayIn(c.tz)),far=s=>dayNo(s)-now,note=(r,l)=>{if(r.err)out.errs.push(r.err);return r};
+  const late=dates.filter(s=>far(s)>15),early=dates.filter(s=>far(s)<-7),near=dates.filter(s=>far(s)>=-7&&far(s)<=15);
+  const jobs=[(async()=>{const r=note(await forecast(c,force)),first=dayNo(r.d.daily.time[7]);out.at=r.at;c.tz||=r.d.timezone;out.now={at:r.at,t:r.d.current?.temperature_2m??null,feels:r.d.current?.apparent_temperature??null,code:r.d.current?.weather_code??null};
+    for(const s of near){const x=readDay(r.d,s);if(!x)continue;const past=dayNo(s)<first;if(past)x.pop=null;out.days[s]={...x,wet:wetDay(x.pop,x.mm),src:past?'Recorded':'Forecast'}}})()];
+  if(early.length)jobs.push((async()=>{const r=note(await archive(c,early[0],early.at(-1)));for(const s of early){const x=readDay(r.d,s);if(x)out.days[s]={...x,wet:wetDay(null,x.mm),src:'Recorded'}}})());
+  if(late.length)jobs.push((async()=>{let n=1;while(far(yearsBack(late.at(-1),n))>-8)n++; // the latest five years that are already over
+    const rs=await Promise.all([0,1,2,3,4].map(async y=>[y,note(await archive(c,yearsBack(late[0],n+y),yearsBack(late.at(-1),n+y)))]));
+    for(const s of late){const l=rs.map(([y,r])=>readDay(r.d,yearsBack(s,n+y))).filter(Boolean);if(l.length)out.days[s]=fromYears(l)}})());
+  for(const r of await Promise.allSettled(jobs))if(r.status==='rejected')out.errs.push(r.reason?.message||'The weather could not be read');
+  out.errs=[...new Set(out.errs)];return out}
+
+/* ---------- city search ---------- */
+const LOST='City not found, check the spelling',bare=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim(),han=s=>/\p{Script=Han}/u.test(s);
+const cityName=c=>[...new Set([c.name,c.region,c.country].filter(Boolean))].join(', ');
+async function findCity(q){const r=(await get(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=${han(q)?'zh':'en'}&format=json`)).results||[],seen=new Set();
+  return r.map(g=>({name:g.name,region:g.admin1||'',country:g.country||'',lat:g.latitude,lon:g.longitude,tz:g.timezone||'',pop:g.population||0})).sort((a,b)=>b.pop-a.pop).filter(c=>!seen.has(cityName(c))&&seen.add(cityName(c)))}
+// Without a choice: the biggest place of exactly that name, or one the search knows under another name (NYC). A name that only begins the same is another city.
+function bestCity(q,l){const n=bare(q.split(/[,，]/)[0]);return l.find(c=>bare(c.name)===n)||(l.some(c=>bare(c.name).startsWith(n))?null:l[0]||null)}
+let sugs=[],sugOn=-1,picked=null,askNo=0,askT;
+function drawSugs(msg=''){const i=$('#t-place'),u=$('#t-sug');u.hidden=!sugs.length&&!msg;$('#t-sugm').textContent=msg;$('#t-sugm').hidden=!msg;u.innerHTML=sugs.map((c,j)=>`<li role="option" id="sug${j}" data-sug="${j}" aria-selected="${j===sugOn}">${esc(cityName(c))}</li>`).join('');u.hidden=!sugs.length;i.setAttribute('aria-expanded',!!sugs.length);if(sugOn>=0)i.setAttribute('aria-activedescendant','sug'+sugOn);else i.removeAttribute('aria-activedescendant')}
+const shutSugs=()=>{askNo++;clearTimeout(askT);sugs=[];sugOn=-1;drawSugs()};
+function choose(c){shutSugs();picked=c;$('#t-place').value=cityName(c)}
+$('#t-place').addEventListener('input',e=>{if(e.isComposing)return;typed()});$('#t-place').addEventListener('compositionend',()=>typed());
+function typed(){const q=$('#t-place').value.trim(),no=++askNo;picked=null;clearTimeout(askT);if([...q].length<2){sugs=[];sugOn=-1;return drawSugs()}
+  askT=setTimeout(async()=>{let l=[],msg='';try{l=await findCity(q);if(!l.length)msg=LOST}catch{msg='City search is not available right now'}if(no!==askNo)return;sugs=l;sugOn=-1;drawSugs(msg)},300)}
+$('#t-place').addEventListener('keydown',e=>{if(e.isComposing||!sugs.length)return;const d={ArrowDown:1,ArrowUp:-1}[e.key];if(d){e.preventDefault();sugOn=sugOn<0?(d>0?0:sugs.length-1):(sugOn+d+sugs.length)%sugs.length;drawSugs()}else if(e.key==='Enter'&&sugOn>=0){e.preventDefault();choose(sugs[sugOn])}else if(e.key==='Escape'){e.preventDefault();shutSugs()}});
+$('#t-sug').addEventListener('pointerdown',e=>e.preventDefault());$('#t-sug').addEventListener('click',e=>{const b=e.target.closest('[data-sug]');if(b)choose(sugs[b.dataset.sug])});
+$('#t-place').addEventListener('blur',()=>{if(sugs.length||$('#t-sugm').textContent)shutSugs()});
+
 /* ---------- trips ---------- */
-let trip=null,busy=false;
-$('#cities').innerHTML=Object.keys(CLIMATE).map(c=>`<option value="${c}">`).join('');let tocc='everyday';const drawOcc=()=>$('#t-occ').innerHTML=Object.entries(OCC).map(([k,n])=>`<button type="button" data-tocc="${k}" ${press(k,tocc)}>${n}</button>`).join('');drawOcc();$('#t-occ').onclick=e=>{const b=e.target.closest('[data-tocc]');if(b){tocc=b.dataset.tocc;drawOcc()}};
-function typical(city,from,n){const c=CLIMATE[city];return Array.from({length:n},(_,j)=>{const m=day(from,j).getMonth(),v=[0,-1,1,0,2,-1,1][j%7];return{hi:c.hi[m]+v,lo:c.lo[m]+v,wet:c.wet>.45&&j%2===1}})}
-function dress(t){const used=new Map();t.days=t.days.map((d,j)=>{const lk=makeLook({t:(d.hi*2+d.lo)/3,occ:t.occ==='everyday'&&j===t.days.length-1&&t.days.length>2?'party':t.occ,wet:d.wet,subs:t.subs,used});Object.values(lk).forEach(i=>used.set(i,(used.get(i)||0)+1));return{...d,look:lk}});return t}
-const cityKey=p=>Object.keys(CLIMATE).find(c=>c.toLowerCase()===p.trim().toLowerCase().split(',')[0].trim());
-const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(9000)});if(!r.ok)throw Error(r.status);return r.json()};
-const daily=(d,rain)=>d.time.map((_,j)=>({hi:d.temperature_2m_max[j],lo:d.temperature_2m_min[j],wet:rain(j)})).filter(x=>x.hi!=null&&x.lo!=null);
-const FIELDS='&daily=temperature_2m_max,temperature_2m_min,precipitation_sum';
-const advice=days=>{const hi=Math.max(...days.map(d=>d.hi)),lo=Math.min(...days.map(d=>d.lo)),wet=days.filter(d=>d.wet).length;return[hi>=26?'Hot days, so light fabrics and something to cover your shoulders.':hi>=18?'Mild days, so single layers with a jacket nearby.':hi>=9?'Cool days, so knits under a jacket.':'Cold days, so warm knits under your heaviest layer.',lo<hi-10?'Evenings are much cooler than afternoons.':'',wet?`Rain on ${wet} of ${days.length} days, so closed shoes.`:'Mostly dry, so any shoes work.'].filter(Boolean)};
-// Forecast from Open-Meteo when the dates are close enough. Otherwise typical temperatures, and the page says which.
-async function weather(place,from,n){const key=cityKey(place),to=iso(day(from,n-1)),ahead=Math.round((day(to)-day(iso()))/864e5),soonEnough=day(from)>=day(iso())&&ahead<=15;
-  const builtIn=why=>({place:key,basis:'typical',days:typical(key,from,n),why:why+' These are typical temperatures for the month.'}),far=day(from)<day(iso())?'Those dates have passed, so there is no forecast.':'Those dates are too far ahead for a forecast.';
-  if(!soonEnough&&key)return builtIn(far);
-  let g;try{g=(await get(`https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name=${encodeURIComponent(place.split(',')[0].trim())}`)).results?.[0];if(!g&&!key)return{none:`No place called ${place} was found. Check the spelling.`};
-    if(!g)return builtIn('That place could not be looked up.')}catch{if(key)return builtIn('The forecast could not be reached.');return{none:`The forecast could not be reached. Typical weather is built in for ${Object.keys(CLIMATE).join(', ')}.`}}
-  const at=`latitude=${g.latitude}&longitude=${g.longitude}&timezone=auto`,name=[g.name,g.country].filter(Boolean).join(', ');
-  if(soonEnough)try{const f=await get(`https://api.open-meteo.com/v1/forecast?${at}${FIELDS},precipitation_probability_max&start_date=${from}&end_date=${to}`),days=daily(f.daily,j=>(f.daily.precipitation_probability_max[j]??0)>=50||(f.daily.precipitation_sum[j]??0)>=1.5);if(days.length===n)return{place:name,basis:'forecast',days,why:'Forecast from Open-Meteo.'}}catch{}
-  if(key)return builtIn('The forecast could not be reached.');
-  // a place without built-in numbers: average the same dates over the last three years
-  const why=soonEnough?'The forecast could not be reached.':far;
-  try{const yr=y=>{const a=day(from);a.setFullYear(new Date().getFullYear()-y);return[iso(a),iso(new Date(a.getFullYear(),a.getMonth(),a.getDate()+n-1))]},rs=await Promise.all([1,2,3].map(y=>{const[a,b]=yr(y);return get(`https://archive-api.open-meteo.com/v1/archive?${at}${FIELDS}&start_date=${a}&end_date=${b}`)})),av=(k,j)=>rs.reduce((t,r)=>t+(r.daily[k][j]??0),0)/3;
-    return{place:name,basis:'typical',days:Array.from({length:n},(_,j)=>({hi:av('temperature_2m_max',j),lo:av('temperature_2m_min',j),wet:rs.filter(r=>(r.daily.precipitation_sum[j]??0)>=1.5).length>1})),why:why+' These are typical temperatures, averaged from the same dates in the last three years.'}}
-  catch{return{none:`${why} Typical weather is built in for ${Object.keys(CLIMATE).join(', ')}.`}}}
+let trip=null,busy=false,loadNo=0,wxBusy=false,unsaved=false;
+let tocc='everyday';const drawOcc=()=>$('#t-occ').innerHTML=Object.entries(OCC).map(([k,n])=>`<button type="button" data-tocc="${k}" ${press(k,tocc)}>${n}</button>`).join('');drawOcc();$('#t-occ').onclick=e=>{const b=e.target.closest('[data-tocc]');if(b){tocc=b.dataset.tocc;drawOcc()}};
+const known=d=>d.hi!=null&&d.lo!=null,styleOf=name=>STYLE[Object.keys(STYLE).find(c=>c.toLowerCase()===String(name||'').trim().toLowerCase().split(',')[0].trim())];
+// what a day asks for: how warm it feels, how cold its morning and evening get, and rain. A day without weather borrows from the nearest one that has it.
+function needs(t,j){const d=t.days.map((d,k)=>[Math.abs(k-j),d]).filter(x=>known(x[1])).sort((a,b)=>a[0]-b[0])[0]?.[1];if(!d)return null;const hi=d.fhi??d.hi,lo=d.flo??d.lo;return{t:(hi*2+lo)/3,lo,wet:!!d.wet,occ:t.occ==='everyday'&&j===t.days.length-1&&t.days.length>2?'party':t.occ,subs:t.subs}}
+const needKey=o=>[needWarm(o.t),o.lo<14,o.lo<5,o.wet].join();
+// all: restyle every day. Otherwise only days I have not touched, and only when their weather now asks for something else, so packing stays put.
+function dress(t,all){const used=new Map(),count=l=>Object.values(l||{}).forEach(i=>used.set(i,(used.get(i)||0)+1)),todo=[];
+  t.days.forEach((d,j)=>{const o=needs(t,j),k=o&&needKey(o);if(o&&(all||!d.look||(!d.edited&&d.key!==k)))todo.push([d,o,k]);else count(d.look)});
+  for(const[d,o,k]of todo){d.look=makeLook({...o,used});d.key=k;d.edited=false;count(d.look)}return t}
+const advice=l=>{const days=l.filter(known);if(!days.length)return[];const hi=Math.max(...days.map(d=>d.hi)),lo=Math.min(...days.map(d=>d.lo)),wet=days.filter(d=>d.wet).length;return[hi>=26?'Hot days, so light fabrics and something to cover your shoulders.':hi>=18?'Mild days, so single layers with a jacket nearby.':hi>=9?'Cool days, so knits under a jacket.':'Cold days, so warm knits under your heaviest layer.',days.some(d=>d.lo<d.hi-9)?'Evenings are much cooler than afternoons.':'',wet?`Rain on ${wet} of ${days.length} days, so closed shoes.`:'Mostly dry, so any shoes work.'].filter(Boolean)};
+const tripDates=t=>t.days.map((_,j)=>addDays(t.from,j)),WX=['hi','lo','fhi','flo','code','pop','mm','wet','src'];
+// Fetch and fit the weather into a trip. What cannot be fetched keeps its last saved weather.
+async function refresh(t,force){const no=++loadNo;wxBusy=true;t.err='';trips();let w,lost='';
+  try{if(!t.city){const c=bestCity(t.place,await findCity(t.place));if(c)t.city=c;else lost=LOST}if(t.city)w=await weather(t.city,tripDates(t),force)}catch(e){lost=e.message}
+  if(no!==loadNo||trip!==t)return;wxBusy=false;
+  if(w){tripDates(t).forEach((s,j)=>{const n=w.days[s],d=t.days[j];if(!n)return;for(const k of WX)delete d[k];Object.assign(d,n)});if(w.now)t.now=w.now;if(w.at)t.at=w.at;else if(Object.keys(w.days).length)t.at=Date.now();lost=w.errs.join('. ');
+    if(Object.keys(w.days).length){dress(t);t.live=true}}
+  t.err=lost;if(t.live&&saved.trips.has(t.id)&&!unsaved)saveTrip();redraw()}
+const saveTrip=()=>{const c=structuredClone(trip);delete c.err;put('trips',c)};
+// A trip from before this had built-in averages. They go, its outfits count as mine, and its city is looked up once.
+function openTrip(k){trip=structuredClone(k);unsaved=false;if(!trip.live)trip.days=trip.days.map(d=>({look:d.look,edited:true}));trip.old=!k.live;trips();$('#trip').scrollIntoView({behavior:calm.matches?'auto':'smooth'});refresh(trip)}
 const MAXDAYS=14;
 $('#t-from').onchange=()=>{const f=$('#t-from').value,t=$('#t-to');if(!f)return;t.min=f;t.max=iso(day(f,MAXDAYS-1));if(!t.value||t.value<f||t.value>t.max)t.value=iso(day(f,3))};
 $('#tripform').onsubmit=async e=>{e.preventDefault();if(busy)return;const place=$('#t-place').value.trim(),from=$('#t-from').value,to=$('#t-to').value,occ=tocc;if(!place||!from||!to)return;
-  const n=Math.max(1,Math.min(MAXDAYS,Math.round((day(to)-day(from))/864e5)+1));
-  busy=true;$('#t-go').disabled=true;$('#trip').innerHTML=`<p class="busy">Checking the weather in ${esc(place)}</p>`;
-  const w=await weather(place,from,n).catch(()=>({none:'Something went wrong with that lookup. Try again.'})),c=CLIMATE[cityKey(place)];busy=false;$('#t-go').disabled=false;
-  if(w.none){trip=null;$('#trip').innerHTML=`<p class="gap pad lackp">${esc(w.none)}</p>`;return}
-  trip=dress({id:uid(),place:w.place,from,occ,basis:w.basis,why:w.why,subs:c?.subs||[],tips:[...(c?[c.tip]:[]),...advice(w.days)].map(tip=>({tip})),days:w.days,packed:{}});trips()};
-function gaps(t){const has=(f)=>own().some(f),o=[],cold=Math.min(...t.days.map(d=>d.lo)),hot=Math.max(...t.days.map(d=>d.hi)),wet=t.days.some(d=>d.wet);
+  const n=Math.max(1,Math.min(MAXDAYS,dayNo(to)-dayNo(from)+1)),had=picked;shutSugs();loadNo++;wxBusy=false;trip=null;busy=true;$('#t-go').disabled=true;$('#trip').innerHTML=`<p class="busy">Checking the weather in ${esc(place)}</p>`;
+  let c=had,msg='',l=[];if(!c)try{l=await findCity(place);c=bestCity(place,l);if(!c)msg=LOST}catch(x){msg=x.message+'. Try again in a moment.'}busy=false;$('#t-go').disabled=false;
+  if(!c){$('#trip').innerHTML=`<p class="gap pad lackp" role="alert">${esc(msg)}</p>`;if(l.length&&page==='trips'){$('#t-place').focus();sugs=l;sugOn=-1;drawSugs()}return}
+  picked=c;$('#t-place').value=cityName(c);const st=styleOf(c.name);unsaved=false;trip={id:uid(),place:cityName(c),city:c,from,occ,subs:st?.subs||[],tips:st?[{tip:st.tip}]:[],days:Array.from({length:n},()=>({})),packed:{}};refresh(trip)};
+function gaps(t){const has=(f)=>own().some(f),o=[],days=t.days.filter(known),cold=Math.min(...days.map(d=>d.lo)),hot=Math.max(...days.map(d=>d.hi)),wet=days.some(d=>d.wet);
   if(cold<8&&!has(i=>i.sub==='outerwear'&&i.warm>=3))o.push('a warm coat');if(cold<6&&!has(i=>i.sub==='boots'))o.push('warm boots');if(wet&&!has(i=>/rain|trench|waterproof/i.test(i.name+' '+(i.notes||''))))o.push('a rain jacket or umbrella');if(hot>24&&!has(i=>i.sub==='sandals'))o.push('sandals');if(hot>22&&!has(i=>i.sub==='sun'))o.push('sunscreen');
   o.unshift(...lacking().map(x=>x[0]));for(const s of t.subs||[])for(const c in CATS)if(CATS[c].subs[s]&&!has(i=>i.sub===s))o.push(CATS[c].subs[s].toLowerCase());return[...new Set(o)].slice(0,5)}
-function trips(){const t=trip;if(t&&!busy){const ids=[...new Set(t.days.flatMap(d=>Object.values(d.look)))].map(byId).filter(Boolean),g=gaps(t),his=t.days.map(d=>d.hi),los=t.days.map(d=>d.lo),fmt=j=>day(t.from,j).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
-    $('#trip').innerHTML=`<div class="place pad"><div><h2>${esc(t.place)}</h2><p class="temp">${t.basis==='forecast'?'Forecast':'Typical'} ${t.basis==='forecast'?'':'weather '}for your dates: ${F(Math.min(...los))} to ${F(Math.max(...his))}°F (${Math.round(Math.min(...los))} to ${Math.round(Math.max(...his))}°C)</p><p class="note">${esc(t.why||'')}</p></div><div><h3>What suits it</h3><ul>${t.tips.map(x=>`<li>${esc(x.tip)}${x.url?` <a href="${esc(x.url)}" target="_blank" rel="noopener">Source</a>`:''}</li>`).join('')}</ul></div></div>
-  ${lacking().length?`<p class="gap pad lackp"><b>These are not full outfits yet.</b> You have no ${esc(lackText())} saved, so each day shows only what you own. ${lacking().map(m=>`<button class="link" data-addto="${m[1]}/${m[2]}">Add ${m[0]}</button>`).join(' ')}</p>`:''}<div class="days grab">${t.days.map((d,j)=>`<div class="day" data-j="${j}"><div class="dayh"><span>${fmt(j)}</span><span>${F(d.hi)}° / ${F(d.lo)}°F</span></div><small>${d.wet?(d.lo<1?'Rain or snow likely':'Rain likely'):'Mostly dry'}</small><div class="board wall">${board(d.look)}</div><button class="link" data-t="re">Try another outfit</button></div>`).join('')}</div><div class="pad">${g.length?`<p class="gap"><b>Missing from your closet for this trip:</b> ${esc(g.join(', '))}. <button class="link" data-t="gap">Add one to your wishlist</button></p>`:''}
+const when=at=>{const d=new Date(at);return(iso(d)===iso()?'':d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+', ')+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
+const clock=tz=>{try{return new Date().toLocaleString('en-US',{timeZone:tz,weekday:'short',hour:'numeric',minute:'2-digit'})}catch{return''}};
+setInterval(()=>{const c=$('#t-clock');if(c&&trip?.city)c.textContent=clock(trip.city.tz)},15000);
+const rainText=d=>d.pop!=null?`Rain ${Math.round(d.pop)}%`:d.mm!=null&&d.src==='Recorded'?(d.mm>0?`${d.mm<1?'Under 1':Math.round(d.mm)} mm of rain`:'No rain'):'';
+function redraw(){const x=$('.days')?.scrollLeft;trips();if(x&&$('.days'))$('.days').scrollLeft=x}
+function trips(){const t=trip;if(t&&!busy){const looks=t.days.some(d=>d.look),worn=t.days.flatMap(d=>Object.values(d.look||{})),ids=[...new Set([...worn,...Object.keys(t.packed||{}).filter(i=>t.packed[i])])].map(byId).filter(Boolean),g=gaps(t),real=t.days.filter(known),c=t.city,n=t.now,fmt=j=>day(t.from,j).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}),tips=[...(t.tips||[]).filter(x=>x.url||x.tip===styleOf(t.place)?.tip),...advice(t.days).map(tip=>({tip}))],stale=n&&(t.err||Date.now()-n.at>HOUR);
+    const msg=t.err===LOST?`${LOST}.`:t.err?(t.at&&real.length?`${t.err}. Showing the last saved weather from ${when(t.at)}.`:`Weather unavailable right now. ${t.err}.`):'';
+    $('#trip').innerHTML=`<div class="place pad"><div><h2>${esc(c?.name||t.place)}</h2>${c?`<p class="where">${esc([...new Set([c.region,c.country])].filter(x=>x&&x!==c.name).join(', '))}</p>`:''}
+  ${n&&n.t!=null?`<p class="now"><b>${F(n.t)}°F</b> <span>${Math.round(n.t)}°C</span></p><p class="temp">${esc([sky(n.code),n.feels!=null?'feels like '+deg(n.feels):''].filter(Boolean).join(', '))}</p><p class="note">${stale?`As of ${when(n.at)}. `:'Right now. '}Local time <span id="t-clock" aria-live="off">${esc(clock(c?.tz))}</span></p>`:''}</div>
+  ${tips.length?`<div><h3>What suits it</h3><ul>${tips.map(x=>`<li>${esc(x.tip)}${x.url?` <a href="${esc(x.url)}" target="_blank" rel="noopener">Source</a>`:''}</li>`).join('')}</ul></div>`:''}</div>
+  <div class="wxbar pad">${wxBusy?'<span>Checking the weather</span>':t.at&&real.length?`<span>Updated at ${when(t.at)}</span>`:''}${wxBusy||t.err===LOST?'':`<button class="link" data-t="wx">${msg&&!real.length?'Try again':'Refresh'}</button>`}<a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo</a></div>
+  ${msg&&!wxBusy?`<p class="gap pad lackp" role="alert">${esc(msg)}</p>`:''}${real.some(d=>d.src==='Predicted')?'<p class="note pad">Predicted from the last 5 years. The real forecast appears about 2 weeks before.</p>':''}${t.old&&looks&&real.length?'<p class="note pad">Your saved outfits are kept as they were. Restyle every day to match them to this weather.</p>':''}
+  ${looks&&lacking().length?`<p class="gap pad lackp"><b>These are not full outfits yet.</b> You have no ${esc(lackText())} saved, so each day shows only what you own. ${lacking().map(m=>`<button class="link" data-addto="${m[1]}/${m[2]}">Add ${m[0]}</button>`).join(' ')}</p>`:''}${looks||real.length?`<div class="days grab">${t.days.map((d,j)=>`<div class="day" data-j="${j}" data-date="${addDays(t.from,j)}"><div class="dayh"><b>${fmt(j)}</b>${d.src&&known(d)?`<small>${d.src}</small>`:''}</div>${known(d)?`<div class="dayh"><span>${sky(d.code)||(d.wet?'Rain likely':'Mostly dry')}</span><span>${rainText(d)}</span></div><div class="dayh hl"><span>${F(d.hi)}° / ${F(d.lo)}°F</span><span>${Math.round(d.hi)}° / ${Math.round(d.lo)}°C</span></div>`:`<div class="dayh nowx"><span>${wxBusy?'Checking the weather':'No weather for this day yet'}</span></div>`}${d.look?`<div class="board wall">${board(d.look)}</div><button class="link" data-t="re">Try another outfit</button>`:''}</div>`).join('')}</div>`:''}
+  ${looks?`<div class="pad">${g.length?`<p class="gap"><b>Missing from your closet for this trip:</b> ${esc(g.join(', '))}. <button class="link" data-t="gap">Add one to your wishlist</button></p>`:''}
     <div class="btns"><button class="pill solid" data-t="save">${saved.trips.has(t.id)?'Save changes':'Save trip'}</button><button class="pill" data-t="all">Restyle every day</button><button class="pill" data-t="pack">Pack this</button></div>
-  <h2>Packing list</h2><ul class="pack">${ids.sort((a,b)=>Object.keys(CATS).indexOf(a.cat)-Object.keys(CATS).indexOf(b.cat)).map(i=>`<li><label><input type="checkbox" data-pack="${esc(i.id)}" ${t.packed?.[i.id]?'checked':''}><span>${esc(i.name)}</span></label></li>`).join('')}</ul></div>`;slide($('.days'))}
-  const s=[...saved.trips.values()].sort((a,b)=>a.from<b.from?-1:1);$('#savedtrips').innerHTML=s.length?`<h2>Saved trips</h2>${s.map(x=>`<div class="trow" data-trip="${esc(x.id)}"><b>${esc(x.place)}, ${day(x.from).toLocaleDateString('en-US',{month:'short',day:'numeric'})}, ${x.days.length} days</b><button class="link" data-t="open">Open</button><button class="link" data-t="deltrip">Delete</button></div>`).join('')}`:''}
-let pickAt=null;
-$('#v-trips').addEventListener('click',e=>{const a=e.target.closest('[data-t]')?.dataset.t,dj=e.target.closest('[data-j]')?.dataset.j,used=()=>{const m=new Map();trip.days.forEach(d=>Object.values(d.look).forEach(i=>m.set(i,(m.get(i)||0)+1)));return m};
+  <h2>Packing list</h2><ul class="pack">${ids.sort((a,b)=>Object.keys(CATS).indexOf(a.cat)-Object.keys(CATS).indexOf(b.cat)).map(i=>`<li><label><input type="checkbox" data-pack="${esc(i.id)}" ${t.packed?.[i.id]?'checked':''}><span>${esc(i.name)}</span></label></li>`).join('')}</ul></div>`:''}`;if($('.days'))slide($('.days'))}
+  const s=[...saved.trips.values()].sort((a,b)=>a.from<b.from?-1:1);$('#savedtrips').innerHTML=s.length?`<h2>Saved trips</h2>${s.map(x=>`<div class="trow" data-trip="${esc(x.id)}"><b>${esc(x.place)}, ${day(x.from).toLocaleDateString('en-US',{month:'short',day:'numeric'})}, ${x.days.length} ${x.days.length===1?'day':'days'}</b><button class="link" data-t="open">Open</button><button class="link" data-t="deltrip">Delete</button></div>`).join('')}`:''}
+$('#v-trips').addEventListener('click',e=>{const a=e.target.closest('[data-t]')?.dataset.t,dj=e.target.closest('[data-j]')?.dataset.j,looks=()=>trip.days.flatMap(d=>Object.values(d.look||{}));
   const b=e.target.closest('.day [data-slot]');if(b&&!justDragged)return pickSlot(+dj,b.dataset.slot);
-  const redo=()=>{const x=$('.days')?.scrollLeft;trips();if(x)$('.days').scrollLeft=x};
-  if(a==='re'){const d=trip.days[dj];d.look=makeLook({t:(d.hi*2+d.lo)/3,occ:trip.occ,wet:d.wet,subs:trip.subs,used:used()});redo()}
-  if(a==='all'){dress(trip);trips()}if(a==='pack'){newBag(trip.place.split(',')[0]);packMany([...new Set(trip.days.flatMap(d=>Object.values(d.look)))]);location.hash='suitcase'}if(a==='save'){put('trips',structuredClone(trip));toast('Trip saved')}
+  if(a==='wx')refresh(trip,true);
+  if(a==='re'){const d=trip.days[dj],used=new Map();looks().forEach(i=>used.set(i,(used.get(i)||0)+1));d.look=makeLook({...(needs(trip,+dj)||{t:18,occ:trip.occ,subs:trip.subs}),used});d.edited=unsaved=true;redraw()}
+  if(a==='all'){if(!trip.days.some(known))return toast('The weather is needed first. Try again in a moment.');dress(trip,true);trip.old=false;unsaved=true;trips()}if(a==='pack'){newBag(trip.city?.name||trip.place.split(',')[0]);packMany([...new Set(looks())]);location.hash='suitcase'}if(a==='save'){saveTrip();unsaved=false;trips();toast('Trip saved')}
   if(a==='gap'){openEdit();$('#e-wish').checked=true}
-  const r=e.target.closest('[data-trip]');if(r){const k=saved.trips.get(r.dataset.trip);if(a==='open'){trip=structuredClone(k);trips();$('#trip').scrollIntoView({behavior:'smooth'})}if(a==='deltrip'){del('trips',k.id);toast('Trip deleted','Undo',()=>put('trips',k))}}});
-$('#v-trips').addEventListener('change',e=>{const id=e.target.dataset.pack;if(!id)return;trip.packed={...trip.packed,[id]:e.target.checked};if(saved.trips.has(trip.id))put('trips',structuredClone(trip))});
-function pickSlot(j,k){const d=$('#d-pick');d.innerHTML=`<div class="ehead"><h2>Swap ${SLOTS[k][0].toLowerCase()}</h2><button class="x" data-close aria-label="Close">×</button></div><div class="idx">${own().filter(SLOTS[k][1]).map(i=>`<button class="it ${isHang(i)?'':'shelfy'}" data-p="${esc(i.id)}"><span class="pic wall"><img src="${esc(src(i))}" alt=""></span><b>${esc(i.name)}</b></button>`).join('')}</div>`;d.onclick=e=>{const p=e.target.closest('[data-p]');if(p){trip.days[j].look[k]=p.dataset.p;d.close();const x=$('.days').scrollLeft;trips();$('.days').scrollLeft=x}};d.showModal()}
+  const r=e.target.closest('[data-trip]');if(r){const k=saved.trips.get(r.dataset.trip);if(a==='open')openTrip(k);if(a==='deltrip'){del('trips',k.id);toast('Trip deleted','Undo',()=>put('trips',k))}}});
+$('#v-trips').addEventListener('change',e=>{const id=e.target.dataset.pack;if(!id)return;trip.packed={...trip.packed,[id]:e.target.checked};if(saved.trips.has(trip.id))saveTrip()});
+function pickSlot(j,k){const d=$('#d-pick');d.innerHTML=`<div class="ehead"><h2>Swap ${SLOTS[k][0].toLowerCase()}</h2><button class="x" data-close aria-label="Close">×</button></div><div class="idx">${own().filter(SLOTS[k][1]).map(i=>`<button class="it ${isHang(i)?'':'shelfy'}" data-p="${esc(i.id)}"><span class="pic wall"><img src="${esc(src(i))}" alt=""></span><b>${esc(i.name)}</b></button>`).join('')}</div>`;d.onclick=e=>{const p=e.target.closest('[data-p]');if(p){const o=trip.days[j];o.look={...o.look,[k]:p.dataset.p};o.edited=unsaved=true;d.close();redraw()}};d.showModal()}
 
 /* ---------- stats ---------- */
-function stats(){if(!loaded){$('#stats').innerHTML=opening();return}const l=own(),bare=l.filter(i=>!i.price).length,clo=l.filter(i=>!beauty(i)),val=l.reduce((a,i)=>a+(+i.price||0),0),w=clo.filter(i=>i.price&&i.wears).map(i=>[i,i.price/i.wears]).sort((a,b)=>a[1]-b[1]);if(!l.length){$('#stats').innerHTML='<div class="empty"><b>Nothing to count yet</b></div>';return}
-  const bar=(i,v,max,t)=>`<button class="barr" data-id="${esc(i.id)}"><img src="${esc(src(i))}" alt=""><span>${esc(i.name)}<i style="width:${Math.max(3,v/max*100)}%"></i></span><b>${t}</b></button>`;
-  const idle=[...clo].sort((a,b)=>(a.wears||0)-(b.wears||0)).slice(0,5),use=l.filter(soon).sort((a,b)=>(expiry(a)||9e15)-(expiry(b)||9e15)),best=w.slice(0,5),mxB=best.at(-1)?.[1]||1,most=[...clo].sort((a,b)=>(b.wears||0)-(a.wears||0)).slice(0,5),sea=SEASONS.map(s=>[s,clo.filter(i=>(i.seasons||[]).includes(s)).length]),sm=Math.max(...sea.map(x=>x[1]),1);
+function stats(){if(!loaded){$('#stats').innerHTML=opening();return}const l=own(),clo=l.filter(i=>!beauty(i)),num=f=>l.filter(f).length;if(!l.length){$('#stats').innerHTML='<div class="empty"><b>Nothing to count yet</b></div>';return}
+  const idle=[...clo].sort((a,b)=>(a.wears||0)-(b.wears||0)).slice(0,4),sea=SEASONS.map(s=>[s,clo.filter(i=>(i.seasons||[]).includes(s)).length]),sm=Math.max(...sea.map(x=>x[1]),1);
   const now=new Date(),months=Array.from({length:12},(_,k)=>new Date(now.getFullYear(),now.getMonth()-11+k,1)).map(m=>{const k=iso(m).slice(0,7);return[m,l.reduce((a,i)=>a+(i.log||[]).filter(x=>x.startsWith(k)).length,0)]}),mm=Math.max(...months.map(m=>m[1]),1);
-  $('#stats').innerHTML=`<div class="figs"><div><b>${l.length}</b>pieces owned</div><div><b>${money(Math.round(val))}</b>total value${bare?`, ${bare} ${bare===1?'piece has':'pieces have'} no price yet`:''}</div><div><b>${clo.filter(i=>(i.wears||0)>8).length}</b>of ${clo.length} wearables worn more than 8 times</div><div><b>${use.length}</b>beauty items to use up soon</div></div>
+  $('#stats').innerHTML=`<div class="figs"><div><b>${l.length}</b>pieces owned</div><div><b>${num(isHang)}</b>clothing</div><div><b>${num(i=>!isHang(i)&&!beauty(i))}</b>shoes, bags and accessories</div><div><b>${num(beauty)}</b>beauty</div></div>
   <h2>Wear history</h2>${months.some(m=>m[1])?`<div class="months" role="list">${months.map(([m,n])=>`<div role="listitem" aria-label="${m.toLocaleDateString('en-US',{month:'long',year:'numeric'})}: ${n}"><b>${n||''}</b><i style="height:${n/mm*100}%"></i><span>${m.toLocaleDateString('en-US',{month:'short'})}</span></div>`).join('')}</div>`:'<p>Each day you log shows up here, month by month.</p>'}
-  <h2>Your clothing colors</h2><div class="spectrum">${l.filter(i=>i.cat==='clothing').sort(colorSort).map(i=>`<button data-id="${esc(i.id)}" style="background:${okHex(i.color)}" aria-label="${esc(i.name)}" title="${esc(i.name)}"></button>`).join('')}</div>
-  <div class="cols"><div><h2>Most worn</h2>${most.filter(i=>i.wears).map(i=>bar(i,i.wears||0,most[0].wears||1,i.wears||0)).join('')||'<p>Tap “Wore it today” on a piece to start counting.</p>'}</div><div><h2>Least worn</h2>${idle.map(i=>bar(i,i.wears||0,most[0]?.wears||1,i.wears||0)).join('')}</div>
-  <div><h2>Best cost per wear</h2>${best.map(([i,v])=>bar(i,v,mxB,money(v))).join('')||'<p>Add prices and log wears to see this.</p>'}</div>
-  <div><h2>Use up soon</h2>${use.map(i=>{const x=expiry(i);return bar(i,i.left??100,100,x&&x<new Date()?'Past date':(i.left??100)+'% left')}).join('')||'<p>Nothing is close to its date.</p>'}</div>
-  <div><h2>Season coverage</h2>${sea.map(([s,n])=>`<button class="barr" data-sea="${s}" style="grid-template-columns:minmax(0,1fr) auto"><span>${cap(s)}<i style="width:${n/sm*100}%"></i></span><b>${n}</b></button>`).join('')}</div></div>`}
+  <h2>Your clothing colors</h2><div class="spectrum">${l.filter(isHang).sort(colorSort).map(i=>`<button data-id="${esc(i.id)}" style="background:${okHex(i.color)}" aria-label="${esc(i.name)}" title="${esc(i.name)}"></button>`).join('')}</div>
+  <div class="cols"><div><h2>Season coverage</h2>${sea.map(([s,n])=>`<button class="barr sea" data-sea="${s}"><span>${cap(s)}<i style="width:${n/sm*100}%"></i></span><b>${n}</b></button>`).join('')}</div>
+  ${idle.length?`<div><h2>Waiting to be worn</h2>${idle.map(i=>`<button class="barr" data-id="${esc(i.id)}"><img src="${esc(src(i))}" alt=""><span>${esc(i.name)}</span><b>${i.wears?`${i.wears} ${i.wears==1?'wear':'wears'}`:'Not worn yet'}</b></button>`).join('')}</div>`:''}</div>`}
 $('#stats').onclick=e=>{const b=e.target.closest('[data-id]');if(b)openItem(b.dataset.id);const s=e.target.closest('[data-sea]');if(s){ui.season=s.dataset.sea;keep('ui',ui);location.hash='closet'}};
 
 /* ---------- pages ---------- */
